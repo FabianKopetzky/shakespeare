@@ -47,7 +47,11 @@
       class="absolute top-4 right-4 flex flex-row items-center justify-end gap-2">
       <UTooltip :delayDuration="50" text="Open documentation">
         <UButton
-          @click="openLink('https://fabiankopetzky.github.io/unity-docs/#/')"
+          @click="
+            openLink(
+              'https://fabiankopetzky.github.io/unity-docs/#/shakespeare',
+            )
+          "
           variant="soft"
           color="secondary"
           class="w-12 aspect-square flex items-center justify-center"
@@ -55,7 +59,7 @@
       </UTooltip>
       <UTooltip :delayDuration="50" text="Get Unity package">
         <UButton
-          @click="openLink('https://fabiankopetzky.github.io/unity-docs/#/')"
+          @click="openLink('https://assetstore.unity.com/packages/slug/412446')"
           variant="soft"
           color="secondary"
           class="w-12 aspect-square flex items-center justify-center"
@@ -64,7 +68,7 @@
       <UTooltip :delayDuration="50" text="Download desktop app">
         <UButton
           v-if="!isNativeApp"
-          @click="openLink('https://fabiankopetzky.github.io/unity-docs/#/')"
+          @click="openLink('https://github.com/FabianKopetzky/shakespeare')"
           variant="soft"
           color="secondary"
           class="w-12 aspect-square flex items-center justify-center"
