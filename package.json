@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
+    "build:ghpages": "vite build --mode ghpages",
     "preview": "vite preview",
+    "deploy": "sh deploy.sh",
     "tauri": "tauri"
   },
   "dependencies": {
