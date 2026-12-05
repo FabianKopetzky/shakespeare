@@ -62,8 +62,8 @@ function confirmDelete(): void {
       <div class="ml-4 bg-muted px-4 py-2">
         <span class="text-muted text-sm select-none">{{
           props.event.params.length > 0
-            ? `Parameters (${props.event.params.length})`
-            : "No parameters"
+            ? $t("params.count", { count: props.event.params.length })
+            : $t("params.none")
         }}</span>
         <div
           v-for="param in props.event.params"
@@ -83,9 +83,11 @@ function confirmDelete(): void {
 
   <ConfirmDialog
     v-model:open="showDeleteConfirm"
-    title="Delete event"
-    :description="`Are you sure you want to delete '${props.event.name}'? All references in event nodes will be reset. This cannot be undone.`"
-    confirm-label="Delete"
+    :title="$t('events.deleteConfirm.title')"
+    :description="
+      $t('events.deleteConfirm.description', { event: props.event.name })
+    "
+    :confirm-label="$t('common.delete')"
     color="error"
     icon="material-symbols:delete-outline-sharp"
     @confirm="confirmDelete" />

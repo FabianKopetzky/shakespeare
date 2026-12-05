@@ -64,8 +64,8 @@ function confirmDelete(): void {
       <div class="ml-4 bg-muted px-4 py-2">
         <span class="text-muted text-sm select-none">{{
           props.computedProperty.params.length > 0
-            ? `Parameters (${props.computedProperty.params.length})`
-            : "No parameters"
+            ? $t("params.count", { count: props.computedProperty.params.length })
+            : $t("params.none")
         }}</span>
         <div
           v-for="param in props.computedProperty.params"
@@ -85,9 +85,13 @@ function confirmDelete(): void {
 
   <ConfirmDialog
     v-model:open="showDeleteConfirm"
-    title="Delete computed property"
-    :description="`Are you sure you want to delete '${props.computedProperty.name}'? All references in conditions will be reset to the types default value and all text references will be replaced with '[unknown property]'. This cannot be undone.`"
-    confirm-label="Delete"
+    :title="$t('computed.deleteConfirm.title')"
+    :description="
+      $t('computed.deleteConfirm.description', {
+        property: props.computedProperty.name,
+      })
+    "
+    :confirm-label="$t('common.delete')"
     color="error"
     icon="material-symbols:delete-outline-sharp"
     @confirm="confirmDelete" />

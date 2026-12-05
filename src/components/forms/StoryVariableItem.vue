@@ -39,7 +39,9 @@ function confirmDelete(): void {
         <span class="ml-4 text-dimmed">{{ props.variable.type }}</span>
         <span class="ml-4 text-dimmed"
           >{{ props.variable.defaultValue }}
-          <span class="text-xs opacity-45">(default)</span></span
+          <span class="text-xs opacity-45">{{
+            $t("storyVariables.defaultSuffix")
+          }}</span></span
         >
       </div>
       <div class="flex flex-row">
@@ -68,9 +70,13 @@ function confirmDelete(): void {
 
   <ConfirmDialog
     v-model:open="showDeleteConfirm"
-    title="Delete story variable"
-    :description="`Are you sure you want to delete '${props.variable.name}'? All references of the variables will be replaced by their default value. This cannot be undone.`"
-    confirm-label="Delete"
+    :title="$t('storyVariables.deleteConfirm.title')"
+    :description="
+      $t('storyVariables.deleteConfirm.description', {
+        variable: props.variable.name,
+      })
+    "
+    :confirm-label="$t('common.delete')"
     color="error"
     icon="material-symbols:delete-outline-sharp"
     @confirm="confirmDelete" />

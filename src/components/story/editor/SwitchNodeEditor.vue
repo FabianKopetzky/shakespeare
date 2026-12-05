@@ -5,22 +5,22 @@
     class="w-[40vw] min-w-100 max-w-none">
     <template #header>
       <SlideoverHeader
-        title="Edit switch node"
+        :title="t('switchEditor.title')"
         @close="close"
         :save-content="save" />
     </template>
     <template #body>
       <div class="h-full">
-        <SlideoverSection label="Properties" />
+        <SlideoverSection :label="t('nodeEditor.properties')" />
 
-        <UFormField label="Switch on" class="mb-6">
+        <UFormField :label="t('switchEditor.switchOn')" class="mb-6">
           <div class="flex flex-row gap-2 items-center">
             <USelectMenu
               :model-value="switchValue"
               :items="switchTargets"
               value-key="value"
               label-key="label"
-              placeholder="Select a variable or property"
+              :placeholder="t('switchEditor.selectTarget')"
               class="flex-1"
               @update:model-value="onSwitchValueChange" />
             <UBadge
@@ -39,19 +39,21 @@
               @click="openEditArgs" />
           </div>
           <span v-if="computedHasParams" class="text-xs text-dimmed mt-1 block">
-            Arguments: {{ switchArgsSummary }}
+            {{ t("switchEditor.arguments", { args: switchArgsSummary }) }}
           </span>
         </UFormField>
 
         <template v-if="referencedDatatype">
-          <SlideoverSection label="Cases" />
+          <SlideoverSection :label="t('switchEditor.cases')" />
           <div class="flex flex-col gap-4">
             <div
               v-for="c in [...cases.filter((c) => !c.isDefault)]"
               :key="c.id"
               class="mb-2">
               <div class="flex flex-row justify-between items-center">
-                <span class="font-semibold">{{ `Case ${caseNumber(c)}` }}</span>
+                <span class="font-semibold">{{
+                  t("switchEditor.case", { index: caseNumber(c) })
+                }}</span>
                 <UButton
                   size="xs"
                   variant="ghost"
@@ -64,7 +66,7 @@
                 class="w-full"
                 :error="
                   duplicateIds.has(c.id)
-                    ? 'Another case already uses this value.'
+                    ? t('switchEditor.duplicateValue')
                     : undefined
                 ">
                 <USelect
@@ -77,7 +79,7 @@
                   v-model="c.literalValue"
                   :type="referencedDatatype === 'Integer' ? 'number' : 'text'"
                   step="1"
-                  placeholder="Value"
+                  :placeholder="t('conditionInput.value')"
                   class="w-full" />
               </UFormField>
             </div>
@@ -90,7 +92,7 @@
               :disabled="!canAddCase"
               @click="addCase">
               <UIcon name="material-symbols:add-box-sharp" />
-              Add case
+              {{ t("switchEditor.addCase") }}
             </UButton>
           </div>
         </template>
@@ -120,6 +122,9 @@ import { useWidget } from "../../../composables/widget.ts";
 import { storeToRefs } from "pinia";
 import { useConditionUtils } from "../../../utils/conditionUtils.ts";
 import ComputedPropertyArgsInput from "../../forms/ComputedPropertyArgsInput.vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const { displayError } = useWidget();
 const { storyNodes, storyVariables, computedProperties } =
@@ -358,7 +363,7 @@ function addCase(): void {
 function removeCase(id: string | number): void {
   const toDelete = cases.value.find((c) => c.id === id);
   if (toDelete?.isDefault) {
-    displayError("You cannot delete the default branch of a switch node!");
+    displayError(t("switchEditor.errors.deleteDefault"));
     return;
   }
   cases.value = (cases.value ?? []).filter((c) => c.id !== id);
@@ -371,18 +376,18 @@ function validateComputedArgs(
   for (const param of def.params) {
     const arg = args.find((a) => a.name === param.name);
     if (!arg) {
-      return `Parameter "${param.name}" of "${def.name}" is not configured`;
+      return t("computedArgs.errors.notConfigured", { param: param.name, property: def.name });
     }
 
     if (arg.kind === "literal") {
       if (arg.value === "" || arg.value === undefined || arg.value === null) {
-        return `Parameter "${param.name}" of "${def.name}" must have a value`;
+        return t("computedArgs.errors.noValue", { param: param.name, property: def.name });
       }
       if (param.type === "Integer" && isNaN(Number(arg.value))) {
-        return `Parameter "${param.name}" of "${def.name}" must be a valid number`;
+        return t("computedArgs.errors.notNumber", { param: param.name, property: def.name });
       }
     } else if (!arg.value || arg.value === "") {
-      return `No variable selected for parameter "${param.name}" of "${def.name}"`;
+      return t("computedArgs.errors.noVariable", { param: param.name, property: def.name });
     }
   }
   return null;
@@ -390,7 +395,7 @@ function validateComputedArgs(
 
 function validate(): boolean {
   if (!referencedDatatype.value) {
-    displayError("Select a variable or computed property to switch on.");
+    displayError(t("switchEditor.errors.noTarget"));
     return false;
   }
 
@@ -406,9 +411,7 @@ function validate(): boolean {
   }
 
   if (!cases.value || cases.value.length <= 0) {
-    displayError(
-      "Cannot save node without any cases. Please add a case to continue.",
-    );
+    displayError(t("switchEditor.errors.noCases"));
     return false;
   }
 
@@ -416,20 +419,20 @@ function validate(): boolean {
     if (c.isDefault) continue;
 
     if (String(c.literalValue) === "") {
-      displayError("Every case must have a value!");
+      displayError(t("switchEditor.errors.noValue"));
       return false;
     }
     if (
       referencedDatatype.value === "Integer" &&
       !Number.isInteger(Number(c.literalValue))
     ) {
-      displayError("Numeric case values must be whole numbers!");
+      displayError(t("switchEditor.errors.notInteger"));
       return false;
     }
   }
 
   if (duplicateIds.value.size > 0) {
-    displayError("Each case needs a unique value. Fix the duplicates to save.");
+    displayError(t("switchEditor.errors.duplicates"));
     return false;
   }
 
@@ -439,9 +442,7 @@ function validate(): boolean {
 function save(): boolean {
   const target: AnyStoryNode = storyNodes.value[props.switchNodeId];
   if (!target) {
-    displayError(
-      `An error occurred: Node "${props.switchNodeId}" does not exist (anymore)`,
-    );
+    displayError(t("nodeEditor.errors.nodeMissing", { id: props.switchNodeId }));
     return false;
   }
 

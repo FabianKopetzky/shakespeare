@@ -1,7 +1,7 @@
 <template>
   <UModal
     v-model:open="open"
-    title="Project List"
+    :title="$t('projectList.title')"
     :ui="{ content: 'max-w-2xl' }">
     <template #body>
       <div v-if="isNativeApp">
@@ -10,7 +10,7 @@
             <UInput
               class="w-full"
               size="lg"
-              placeholder="Search projects..."
+              :placeholder="$t('projectList.search')"
               leading-icon="material-symbols:search-sharp"
               v-model="currentSearch" />
           </UFormField>
@@ -32,7 +32,7 @@
             <UIcon
               name="material-symbols:sentiment-dissatisfied"
               class="w-12 h-12" />
-            <span>No projects match your search</span>
+            <span>{{ $t("projectList.noMatches") }}</span>
           </div>
         </div>
         <div v-else>
@@ -40,17 +40,17 @@
             class="h-100 flex flex-col flex-1 self-center items-center justify-center gap-4 text-center">
             <UIcon name="mdi:import" class="w-12 h-12 text-muted" />
             <p class="text-muted max-w-100">
-              Already have a project file? Import it to add it to your list.
+              {{ $t("projectList.emptyImportHint") }}
             </p>
             <UButton icon="mdi:import" @click="openImportDialog"
-              >Import project</UButton
+              >{{ $t("projectList.import") }}</UButton
             >
           </div>
         </div>
       </div>
       <div v-else>
         <p class="text-error">
-          A project list is only available in the native app.
+          {{ $t("projectList.nativeOnly") }}
         </p>
       </div>
     </template>

@@ -23,10 +23,10 @@
   </div>
   <ConfirmDialog
     v-model:open="showCancelConfirmation"
-    title="Discard changes?"
-    description="Are you sure that you want to discard all changes made to this item?"
-    confirm-label="Discard changes"
-    cancel-label="Back to editing"
+    :title="$t('slideover.discardConfirm.title')"
+    :description="$t('slideover.discardConfirm.description')"
+    :confirm-label="$t('slideover.discardConfirm.confirm')"
+    :cancel-label="$t('slideover.discardConfirm.cancel')"
     @cancel="showCancelConfirmation = false"
     @confirm="emit('close')" />
 </template>

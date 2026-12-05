@@ -5,6 +5,9 @@ import { useWidget } from "../../composables/widget";
 import { useContentStore } from "../../stores/content";
 import { useConditionUtils } from "../../utils/conditionUtils";
 import { storeToRefs } from "pinia";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 interface Props {
   mode: FormMode;
@@ -22,10 +25,10 @@ const variableDefault = ref<number | string | boolean>(0);
 
 const { typeMeta } = useConditionUtils();
 
-const typeOptions = (Object.keys(typeMeta) as DataType[]).map((t) => ({
-  label: typeMeta[t].label,
-  value: t,
-  icon: typeMeta[t].icon,
+const typeOptions = (Object.keys(typeMeta) as DataType[]).map((type) => ({
+  label: typeMeta[type].label,
+  value: type,
+  icon: typeMeta[type].icon,
 }));
 
 function defaultForType(type: DataType): number | string | boolean {
@@ -64,28 +67,26 @@ const emit = defineEmits<{
 
 function submit() {
   if (!variableName.value || variableName.value.length <= 0) {
-    displayError("Variable name cannot be empty");
+    displayError(t("storyVariables.errors.nameEmpty"));
     return;
   }
   if (variableName.value.length >= 30) {
-    displayError("Variable name cannot be larger than 29 characters");
+    displayError(t("storyVariables.errors.nameTooLong", { max: 29 }));
     return;
   }
   if (!/^[A-Za-z0-9_]+$/.test(variableName.value)) {
-    displayError(
-      "Only alphanumeric values and '_' are allowed in a variable name",
-    );
+    displayError(t("storyVariables.errors.nameInvalid"));
     return;
   }
   if (!variableType.value || variableType.value.length <= 0) {
-    displayError("No data type selected");
+    displayError(t("storyVariables.errors.noType"));
     return;
   }
   if (
     variableType.value === "Integer" &&
     (variableDefault.value === "" || isNaN(Number(variableDefault.value)))
   ) {
-    displayError("Default value must be a valid number");
+    displayError(t("storyVariables.errors.defaultNotNumber"));
     return;
   }
 
@@ -93,14 +94,14 @@ function submit() {
     props.mode === "Create" &&
     storyVariables.value.find((v) => v.name == variableName.value)
   ) {
-    displayError("A variable with this name already exists!");
+    displayError(t("storyVariables.errors.duplicate"));
     return;
   }
   if (
     props.mode === "Create" &&
     computedProperties.value.find((v) => v.name == variableName.value)
   ) {
-    displayError("A computed property with this name already exists!");
+    displayError(t("storyVariables.errors.duplicateComputed"));
     return;
   }
 
@@ -129,14 +130,16 @@ function clear() {
   <UModal
     v-model:open="open"
     :title="
-      props.mode === 'Create' ? 'Add story variable' : 'Edit story variable'
+      props.mode === 'Create'
+        ? t('storyVariables.addTitle')
+        : t('storyVariables.editTitle')
     ">
     <template #body>
       <div class="flex flex-col gap-4 justify-start items-start">
         <UFormField
           class="w-full"
-          label="Variable name"
-          help="Unique identifier of the variable.">
+          :label="t('storyVariables.name')"
+          :help="t('storyVariables.nameHelp')">
           <UInput
             class="w-full"
             :disabled="props.mode !== 'Create'"
@@ -145,8 +148,8 @@ function clear() {
 
         <UFormField
           class="w-full"
-          label="Data type"
-          help="The kind of value this variable holds.">
+          :label="t('storyVariables.type')"
+          :help="t('storyVariables.typeHelp')">
           <USelect
             class="w-full"
             :disabled="props.mode !== 'Create'"
@@ -160,8 +163,8 @@ function clear() {
 
         <UFormField
           class="w-full"
-          label="Default value"
-          help="Initial value assigned when the story starts.">
+          :label="t('storyVariables.default')"
+          :help="t('storyVariables.defaultHelp')">
           <USelect
             v-if="variableType === 'Boolean'"
             class="w-full"
@@ -184,10 +187,10 @@ function clear() {
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="open = false">
-          Cancel
+          {{ $t("common.cancel") }}
         </UButton>
         <UButton @click="submit">{{
-          props.mode === "Create" ? "Add" : "Update"
+          props.mode === "Create" ? $t("common.add") : $t("common.update")
         }}</UButton>
       </div>
     </template>

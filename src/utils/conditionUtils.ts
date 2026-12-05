@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { Condition, Operation, DataType, CustomFieldModel, Event, Argument, Operand } from "../types/schema";
 
 export function useConditionUtils() {
@@ -37,26 +38,26 @@ function conditionToString(condition: Condition): string {
     return `${event.name} ${event.params && event.params.length > 0 ? `(${event.params.map(p => p.type).join(', ')})` : ''}`
   }
   function eventInvokationToString(event: string, args: Argument[]): string {
-    return `Invoke ${event}${args && args.length > 0 ? `(${args.map(a => a.value).join(', ')})` : ''}`
+    return `${t("nodes.event.invoke")} ${event}${args && args.length > 0 ? `(${args.map(a => a.value).join(', ')})` : ''}`
   }
 
   const typeMeta: Record<
     DataType,
     { icon: string; color: "info" | "secondary" | "success"; label: string }
     > = {
-    Integer: { icon: "material-symbols:numbers", color: "info", label: "Integer" },
-    String: { icon: "material-symbols:title", color: "secondary", label: "String" },
-    Boolean: { icon: "material-symbols:toggle-on", color: "success", label: "Boolean" },
+    Integer: { icon: "material-symbols:numbers", color: "info", get label() { return t("dataTypes.integer"); } },
+    String: { icon: "material-symbols:title", color: "secondary", get label() { return t("dataTypes.string"); } },
+    Boolean: { icon: "material-symbols:toggle-on", color: "success", get label() { return t("dataTypes.boolean"); } },
   };
 
   const fieldMeta: Record<
     CustomFieldModel,
     { icon: string; color: "info" | "secondary" | "success"; label: string }
     > = {
-    dialogue: { icon: "material-symbols:forum-sharp", color: "info", label: "Dialogue" },
-    dialogue_sentence: { icon: "material-symbols:format-paragraph", color: "secondary", label: "Dialogue Sentence" },
-    branch: { icon: "material-symbols:arrow-split", color: "success", label: "Branch" },
-    story: { icon: "material-symbols:import-contacts-sharp", color: "success", label: "Story" },
+    dialogue: { icon: "material-symbols:forum-sharp", color: "info", get label() { return t("fieldModels.dialogue"); } },
+    dialogue_sentence: { icon: "material-symbols:format-paragraph", color: "secondary", get label() { return t("fieldModels.dialogueSentence"); } },
+    branch: { icon: "material-symbols:arrow-split", color: "success", get label() { return t("fieldModels.branch"); } },
+    story: { icon: "material-symbols:import-contacts-sharp", color: "success", get label() { return t("fieldModels.story"); } },
   };
 
   return { conditionToString, typeMeta, fieldMeta, operationToString, eventToString, eventInvokationToString };

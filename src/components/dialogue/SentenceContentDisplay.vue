@@ -23,7 +23,7 @@ const nodes = computed(() => parseContent(props.content ?? ""));
         :computed-properties="computedProperties" />
     </p>
     <p v-else class="text-dimmed text-sm">
-      No content for this language yet...
+      {{ $t("dialogueEditor.noContent") }}
     </p>
   </div>
 </template>

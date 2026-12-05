@@ -24,7 +24,7 @@
           class="h-5 w-5 text-warning mr-2"
           name="material-symbols:chat-error-sharp" />
         <p class="text-warning text-sm whitespace-nowrap">
-          Missing branch translations!
+          {{ $t("storyElement.missingTranslations") }}
         </p>
       </div>
       <div class="flex flex-row items-center justify-start mr-4">
@@ -32,8 +32,7 @@
           class="h-5 w-5 text-dimmed mr-2"
           name="material-symbols:web-asset-sharp" />
         <p class="text-dimmed text-sm whitespace-nowrap">
-          {{ props.story?.nodes.length }}
-          {{ props.story?.nodes.length === 1 ? "node" : "nodes" }}
+          {{ $t("storyElement.nodes", props.story?.nodes.length ?? 0) }}
         </p>
       </div>
       <UButton
@@ -54,9 +53,11 @@
   </div>
   <ConfirmDialog
     v-model:open="showDeleteDialog"
-    title="Delete story"
-    :description="`Are you sure you want to delete '${props.story?.id}'? All connected nodes (excluding dialogues) will be deleted as well. This cannot be undone.`"
-    confirm-label="Delete"
+    :title="$t('storyElement.deleteConfirm.title')"
+    :description="
+      $t('storyElement.deleteConfirm.description', { story: props.story?.id })
+    "
+    :confirm-label="$t('common.delete')"
     color="error"
     icon="material-symbols:delete-outline"
     @confirm="emit('delete')" />

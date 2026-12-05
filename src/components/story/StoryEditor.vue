@@ -9,9 +9,9 @@
     </template>
     <template #body>
       <div class="h-full">
-        <SlideoverSection label="Properties" />
+        <SlideoverSection :label="t('nodeEditor.properties')" />
         <div class="mb-4 flex flex-row justify-center items-start gap-4">
-          <UFormField class="flex-1" label="ID">
+          <UFormField class="flex-1" :label="t('nodeEditor.id')">
             <UInput
               v-model="storyKey"
               :leading="true"
@@ -20,7 +20,7 @@
               class="w-full"
               :class="{ 'opacity-40': props.mode === 'Update' }" />
           </UFormField>
-          <UFormField class="flex-2" label="Description (internal)">
+          <UFormField class="flex-2" :label="t('nodeEditor.description')">
             <UInput
               v-model="storyDescription"
               :disabled="props.mode === 'Read'"
@@ -66,6 +66,9 @@ import { useWidget } from "../../composables/widget.ts";
 import { useRouter } from "vue-router";
 import { useCustomFieldsUtils } from "../../utils/customFieldsUtils.ts";
 import FieldInstanceInput from "../forms/FieldInstanceInput.vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const { displayError } = useWidget();
 const router = useRouter();
@@ -98,34 +101,32 @@ const customFields = ref<CustomFields>();
 const editorTitle = computed(() => {
   switch (props.mode) {
     case "Create":
-      return "Create new story";
+      return t("storyEditor.titles.create");
     case "Read":
-      return `Story ${props.story?.id}`;
+      return t("storyEditor.titles.read", { id: props.story?.id ?? "" });
     case "Update":
-      return `Update ${props.story?.id}`;
+      return t("nodeEditor.titles.update", { id: props.story?.id ?? "" });
   }
 });
 
 function save(): boolean {
   if (!storyKey.value || storyKey.value.length <= 0) {
-    displayError("The ID of a story cannot be null!");
+    displayError(t("storyEditor.errors.idEmpty"));
     return false;
   }
   if (storyKey.value.length >= 30) {
-    displayError("Story key cannot be larger than 29 characters");
+    displayError(t("storyEditor.errors.idTooLong", { max: 29 }));
     return false;
   }
   if (!/^[A-Za-z0-9_]+$/.test(storyKey.value)) {
-    displayError(
-      "Only alphanumeric values and '_' are allowed for the story key!",
-    );
+    displayError(t("storyEditor.errors.idInvalid"));
     return false;
   }
   if (
     props.mode === "Create" &&
     stories.find((s) => s?.id === storyKey.value)
   ) {
-    displayError(`A story with the ID "${storyKey.value}" already exists!`);
+    displayError(t("storyEditor.errors.duplicate", { id: storyKey.value }));
     return false;
   }
 

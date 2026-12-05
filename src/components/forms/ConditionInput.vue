@@ -17,6 +17,9 @@ import { useContentStore } from "../../stores/content";
 import StoryVariableInput from "./StoryVariableInput.vue";
 import ComputedPropertyInput from "./ComputedPropertyInput.vue";
 import ComputedPropertyArgsInput from "./ComputedPropertyArgsInput.vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 interface Props {
   variables: StoryVariable[];
@@ -240,19 +243,19 @@ function hasParams(propertyName: string): boolean {
 
 function operandItems(clause: ClauseForm) {
   const literalItem = {
-    label: "Literal",
+    label: t("computed.args.literal"),
     value: LITERAL_SENTINEL,
     icon: "material-symbols:edit-sharp",
   };
 
   const createVariableItem = {
-    label: "New variable",
+    label: t("conditionInput.newVariable"),
     value: CREATE_VARIABLE_SENTINEL,
     icon: "material-symbols:add-box-sharp",
   };
 
   const createComputedItem = {
-    label: "New computed property",
+    label: t("conditionInput.newComputed"),
     value: CREATE_COMPUTED_SENTINEL,
     icon: "material-symbols:add-box-sharp",
   };
@@ -527,23 +530,23 @@ function validateComputedArgs(
   def: ComputedProperty | undefined,
   args: Argument[],
 ): string | null {
-  if (!def) return "Selected computed property no longer exists";
+  if (!def) return t("computedArgs.errors.missingProperty");
 
   for (const param of def.params) {
     const arg = args.find((a) => a.name === param.name);
     if (!arg) {
-      return `Parameter "${param.name}" of "${def.name}" is not configured`;
+      return t("computedArgs.errors.notConfigured", { param: param.name, property: def.name });
     }
 
     if (arg.kind === "literal") {
       if (arg.value === "" || arg.value === undefined || arg.value === null) {
-        return `Parameter "${param.name}" of "${def.name}" must have a value`;
+        return t("computedArgs.errors.noValue", { param: param.name, property: def.name });
       }
       if (param.type === "Integer" && isNaN(Number(arg.value))) {
-        return `Parameter "${param.name}" of "${def.name}" must be a valid number`;
+        return t("computedArgs.errors.notNumber", { param: param.name, property: def.name });
       }
     } else if (!arg.value || arg.value === "") {
-      return `No variable selected for parameter "${param.name}" of "${def.name}"`;
+      return t("computedArgs.errors.noVariable", { param: param.name, property: def.name });
     }
   }
   return null;
@@ -553,14 +556,12 @@ function validate(): boolean {
   for (const clause of clauses.value) {
     for (const side of [clause.left, clause.right]) {
       if (side.kind === "variable" && !side.variableName) {
-        displayError("Every variable operand must have a variable selected!");
+        displayError(t("conditionInput.errors.variableMissing"));
         return false;
       }
       if (side.kind === "computed") {
         if (!side.propertyName) {
-          displayError(
-            "Every computed property operand must have a property selected!",
-          );
+          displayError(t("conditionInput.errors.computedMissing"));
           return false;
         }
         const def = props.computedProperties.find(
@@ -573,7 +574,7 @@ function validate(): boolean {
         }
       }
       if (side.kind === "literal" && side.literalValue === "") {
-        displayError("Every literal operand must have a value!");
+        displayError(t("conditionInput.errors.literalMissing"));
         return false;
       }
       if (
@@ -581,7 +582,7 @@ function validate(): boolean {
         clause.valueType === "Integer" &&
         isNaN(Number(side.literalValue))
       ) {
-        displayError("Numeric literal values must be valid numbers!");
+        displayError(t("conditionInput.errors.literalNotNumber"));
         return false;
       }
     }
@@ -636,7 +637,7 @@ function clearCondition() {
 <template>
   <UModal
     v-model:open="open"
-    title="Edit condition"
+    :title="t('conditionInput.title')"
     :ui="{ content: 'max-w-2xl' }">
     <template #body>
       <div class="flex flex-col gap-3">
@@ -649,14 +650,16 @@ function clearCondition() {
               <div
                 v-if="isValueTypeEditable(clause)"
                 class="flex flex-col items-start justify-start gap-1">
-                <span class="text-xs text-muted">Constrain type</span>
+                <span class="text-xs text-muted">{{
+                  t("conditionInput.constrainType")
+                }}</span>
                 <USelect
                   :model-value="clause.valueType"
                   :items="
-                    typeOptions.map((t) => ({
-                      label: typeMeta[t].label,
-                      value: t,
-                      icon: typeMeta[t].icon,
+                    typeOptions.map((type) => ({
+                      label: typeMeta[type].label,
+                      value: type,
+                      icon: typeMeta[type].icon,
                     }))
                   "
                   value-key="value"
@@ -686,7 +689,7 @@ function clearCondition() {
             <div
               class="flex flex-row w-full justify-between gap-2 items-center overflow-x-scroll">
               <div class="flex flex-col gap-1 flex-1">
-                <span class="text-xs text-muted">Left</span>
+                <span class="text-xs text-muted">{{ t("conditionInput.left") }}</span>
                 <div class="flex flex-row gap-1">
                   <USelectMenu
                     :model-value="operandSelection(clause.left)"
@@ -708,7 +711,7 @@ function clearCondition() {
                       v-else
                       v-model="clause.left.literalValue"
                       :type="clause.valueType === 'Integer' ? 'number' : 'text'"
-                      placeholder="Value"
+                      :placeholder="t('conditionInput.value')"
                       class="w-24" />
                   </template>
 
@@ -725,7 +728,9 @@ function clearCondition() {
               </div>
 
               <div class="flex flex-col gap-1 w-20">
-                <span class="text-xs text-muted">Operator</span>
+                <span class="text-xs text-muted">{{
+                  t("conditionInput.operator")
+                }}</span>
                 <USelect
                   v-model="clause.operator"
                   :items="operatorOptions(clause)"
@@ -735,7 +740,7 @@ function clearCondition() {
               </div>
 
               <div class="flex flex-col gap-1 flex-1 items-end">
-                <span class="text-xs text-muted">Right</span>
+                <span class="text-xs text-muted">{{ t("conditionInput.right") }}</span>
                 <div class="flex flex-row gap-1">
                   <USelectMenu
                     :model-value="operandSelection(clause.right)"
@@ -757,7 +762,7 @@ function clearCondition() {
                       v-else
                       v-model="clause.right.literalValue"
                       :type="clause.valueType === 'Integer' ? 'number' : 'text'"
-                      placeholder="Value"
+                      :placeholder="t('conditionInput.value')"
                       class="w-24" />
                   </template>
 
@@ -789,7 +794,7 @@ function clearCondition() {
           class="self-end"
           color="neutral"
           @click="addClause">
-          Add clause
+          {{ t("conditionInput.addClause") }}
         </UButton>
       </div>
     </template>
@@ -800,13 +805,13 @@ function clearCondition() {
           color="error"
           icon="material-symbols:delete-outline-sharp"
           @click="clearCondition">
-          Reset condition
+          {{ t("conditionInput.reset") }}
         </UButton>
         <div class="flex flex-row gap-2">
           <UButton variant="ghost" color="neutral" @click="open = false">
-            Cancel
+            {{ $t("common.cancel") }}
           </UButton>
-          <UButton @click="submit">Save</UButton>
+          <UButton @click="submit">{{ t("common.save") }}</UButton>
         </div>
       </div>
     </template>

@@ -5,24 +5,26 @@
     class="w-[40vw] min-w-100 max-w-none">
     <template #header>
       <SlideoverHeader
-        title="Edit condition node"
+        :title="t('conditionEditor.title')"
         @close="close"
         :save-content="save" />
     </template>
     <template #body>
       <div class="h-full">
-        <SlideoverSection label="Properties" />
+        <SlideoverSection :label="t('nodeEditor.properties')" />
         <div
           class="bg-muted mt-2 p-4 rounded-none border-accented border flex flex-col justify-start items-start">
           <div class="flex flex-row items-center justify-start gap-2">
             <UIcon name="material-symbols:help-center-sharp" class="size-5" />
-            <span class="font-semibold">Current condition</span>
+            <span class="font-semibold">{{
+              t("conditionEditor.current")
+            }}</span>
           </div>
           <span v-if="condition" class="mt-2">{{
             conditionToString(condition)
           }}</span>
           <span v-else class="text-dimmed"
-            >No condition assigned. Node will always execute 'false'</span
+            >{{ t("conditionEditor.empty") }}</span
           >
           <UButton
             variant="subtle"
@@ -34,7 +36,7 @@
                 : 'material-symbols:add-box-sharp'
             "
             @click="editorOpen = true">
-            {{ condition ? "Edit" : "Add" }}
+            {{ condition ? t("common.edit") : t("common.add") }}
           </UButton>
         </div>
       </div>
@@ -60,6 +62,9 @@ import { useWidget } from "../../../composables/widget.ts";
 import ConditionInput from "../../forms/ConditionInput.vue";
 import { useConditionUtils } from "../../../utils/conditionUtils.ts";
 import { storeToRefs } from "pinia";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const { displayError } = useWidget();
 const { storyNodes, storyVariables, computedProperties } =
@@ -100,7 +105,7 @@ function save(): boolean {
   const node: AnyStoryNode = storyNodes.value[props.conditionNodeId];
   if (!node) {
     displayError(
-      `An error occurred: Node "${props.conditionNodeId}" does not exist (anymore)`,
+      t("nodeEditor.errors.nodeMissing", { id: props.conditionNodeId }),
     );
     return false;
   }

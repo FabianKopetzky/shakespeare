@@ -64,9 +64,14 @@ function confirmDelete(): void {
 
   <ConfirmDialog
     v-model:open="showDeleteConfirm"
-    title="Delete language"
-    :description="`Are you sure you want to delete '${props.language.display}' (${props.language.code})? This cannot be undone.`"
-    confirm-label="Delete"
+    :title="$t('languages.deleteConfirm.title')"
+    :description="
+      $t('languages.deleteConfirm.description', {
+        language: props.language.display,
+        code: props.language.code,
+      })
+    "
+    :confirm-label="$t('common.delete')"
     color="error"
     icon="material-symbols:delete-outline-sharp"
     @confirm="confirmDelete" />

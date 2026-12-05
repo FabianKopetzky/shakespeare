@@ -23,7 +23,7 @@
           class="h-5 w-5 text-warning mr-2"
           name="material-symbols:chat-error-sharp" />
         <p class="text-warning text-sm whitespace-nowrap">
-          Missing translations!
+          {{ $t("dialogueElement.missingTranslations") }}
         </p>
       </div>
       <div class="flex flex-row items-center justify-start mr-4">
@@ -31,8 +31,7 @@
           class="h-5 w-5 text-dimmed mr-2"
           :name="fieldMeta.dialogue_sentence.icon" />
         <p class="text-dimmed text-sm whitespace-nowrap">
-          {{ props.node?.sentences.length }}
-          {{ props.node?.sentences.length === 1 ? "sentence" : "sentences" }}
+          {{ $t("dialogueElement.sentences", props.node?.sentences.length ?? 0) }}
         </p>
       </div>
       <UButton
@@ -53,9 +52,11 @@
   </div>
   <ConfirmDialog
     v-model:open="showDeleteDialog"
-    title="Delete dialogue"
-    :description="`Are you sure you want to delete '${props.node?.id}'? This cannot be undone.`"
-    confirm-label="Delete"
+    :title="$t('dialogueElement.deleteConfirm.title')"
+    :description="
+      $t('dialogueElement.deleteConfirm.description', { dialogue: props.node?.id })
+    "
+    :confirm-label="$t('common.delete')"
     color="error"
     icon="material-symbols:delete-outline"
     @confirm="emit('delete')" />

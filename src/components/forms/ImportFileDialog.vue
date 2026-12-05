@@ -7,8 +7,10 @@ import { storeToRefs } from "pinia";
 import { useAppStore } from "../../stores/app";
 import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
 import { readTextFile } from "@tauri-apps/plugin-fs";
+import { useI18n } from "vue-i18n";
 
 const router = useRouter();
+const { t } = useI18n();
 
 const open = defineModel<boolean>("open", { default: false });
 const uploadedFile = ref<File | null>(null);
@@ -21,7 +23,7 @@ const { displayError, displaySuccess } = useWidget();
 
 async function onConfirm() {
   if (!json.value) {
-    displayError("Empty project file. Please try again with a valid file");
+    displayError(t("importProject.errors.empty"));
     return;
   }
 
@@ -31,7 +33,9 @@ async function onConfirm() {
   );
   if (!res) return;
 
-  displaySuccess(`Successfully imported project ${json.value.projectTitle}`);
+  displaySuccess(
+    t("importProject.imported", { project: json.value.projectTitle }),
+  );
   router.push("/");
 
   open.value = false;
@@ -47,7 +51,7 @@ async function handleFileUpload(file: File | null): Promise<void> {
     json.value = JSON.parse(txt);
   } catch (err) {
     console.error(`Error importing project: ${err}`);
-    displayError("An error occurred importing your project");
+    displayError(t("importProject.errors.importFailed"));
   }
 }
 
@@ -55,7 +59,7 @@ async function pickNativeFile(): Promise<void> {
   const path = await openFileDialog({
     multiple: false,
     directory: false,
-    filters: [{ name: "Project file", extensions: ["json"] }],
+    filters: [{ name: t("importProject.fileFilter"), extensions: ["json"] }],
   });
   if (!path) return;
 
@@ -66,7 +70,7 @@ async function pickNativeFile(): Promise<void> {
     console.error(`Error importing project: ${err}`);
     json.value = undefined;
     selectedPath.value = "";
-    displayError("An error occurred reading your project file");
+    displayError(t("importProject.errors.readFailed"));
   }
 }
 
@@ -79,7 +83,7 @@ watch(open, (isOpen) => {
 </script>
 
 <template>
-  <UModal v-model:open="open" title="Import project">
+  <UModal v-model:open="open" :title="t('importProject.title')">
     <template #body>
       <div v-if="isNativeApp" class="flex flex-col gap-3">
         <div class="flex flex-row gap-2 items-center w-full">
@@ -87,7 +91,7 @@ watch(open, (isOpen) => {
             class="w-full"
             readonly
             :model-value="selectedPath"
-            placeholder="No file selected" />
+            :placeholder="t('importProject.noFile')" />
           <UButton
             icon="material-symbols:folder-open-sharp"
             color="secondary"
@@ -100,8 +104,8 @@ watch(open, (isOpen) => {
         icon="mdi:import"
         type="file"
         accept=".json,application/json"
-        label="Drop your project file here"
-        description="Your project file is a JSON file containing an entire project."
+        :label="t('importProject.dropLabel')"
+        :description="t('importProject.dropDescription')"
         v-model="uploadedFile"
         @update:model-value="handleFileUpload" />
     </template>
@@ -109,9 +113,9 @@ watch(open, (isOpen) => {
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="onCancel">
-          Cancel
+          {{ t("common.cancel") }}
         </UButton>
-        <UButton @click="onConfirm">Import</UButton>
+        <UButton @click="onConfirm">{{ t("importProject.confirm") }}</UButton>
       </div>
     </template>
   </UModal>

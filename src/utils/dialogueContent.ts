@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { ComputedProperty, StoryVariable, TextColor } from "../types/schema";
 
 export type ContentNode =
@@ -185,33 +186,33 @@ export function validateContent(
         stack.push("i");
         break;
       case "open-color":
-        if (!HEX_PATTERN.test(token.hex) && !textColors?.find(c => c.name === token.hex)) errors.push(`Invalid color value "${token.hex}".`);
+        if (!HEX_PATTERN.test(token.hex) && !textColors?.find(c => c.name === token.hex)) errors.push(t("contentErrors.invalidColor", { color: token.hex }));
         stack.push("color");
         break;
       case "close-b":
-        if (stack.pop() !== "b") errors.push("Found a </b> without a matching <b>.");
+        if (stack.pop() !== "b") errors.push(t("contentErrors.unmatchedClose", { close: "</b>", open: "<b>" }));
         break;
       case "close-i":
-        if (stack.pop() !== "i") errors.push("Found a </i> without a matching <i>.");
+        if (stack.pop() !== "i") errors.push(t("contentErrors.unmatchedClose", { close: "</i>", open: "<i>" }));
         break;
       case "close-color":
         if (stack.pop() !== "color")
-          errors.push("Found a </color> without a matching <color=...>.");
+          errors.push(t("contentErrors.unmatchedClose", { close: "</color>", open: "<color=...>" }));
         break;
       case "variable":
-        if (!token.name) errors.push("Found an empty variable reference {{ }}.");
+        if (!token.name) errors.push(t("contentErrors.emptyVariable", { reference: "{{ }}" }));
         else if (!knownNames.has(token.name))
-          errors.push(`Unknown templating variable "${token.name}".`);
+          errors.push(t("contentErrors.unknownVariable", { variable: token.name }));
         break;
       case "computed": {
         if (!token.name) {
-          errors.push("Found a computed property reference with no name.");
+          errors.push(t("contentErrors.computedNoName"));
           break;
         }
 
         const property = computedProperties.find((c) => c.name === token.name);
         if (!property) {
-          errors.push(`Unknown computed property "c:${token.name}".`);
+          errors.push(t("contentErrors.unknownComputed", { property: `c:${token.name}` }));
           break;
         }
 
@@ -219,13 +220,13 @@ export function validateContent(
         for (const arg of token.args) {
           if (!arg.name) {
             errors.push(
-              `Found an unnamed parameter for computed property "c:${token.name}".`,
+              t("contentErrors.unnamedParam", { property: `c:${token.name}` }),
             );
             continue;
           }
           if (seen.has(arg.name)) {
             errors.push(
-              `Parameter "${arg.name}" is specified more than once for computed property "c:${token.name}".`,
+              t("contentErrors.duplicateParam", { param: arg.name, property: `c:${token.name}` }),
             );
             continue;
           }
@@ -234,18 +235,18 @@ export function validateContent(
           const param = property.params.find((p) => p.name === arg.name);
           if (!param) {
             errors.push(
-              `Unknown parameter "${arg.name}" for computed property "c:${token.name}".`,
+              t("contentErrors.unknownParam", { param: arg.name, property: `c:${token.name}` }),
             );
             continue;
           }
 
           if (!arg.value) {
             errors.push(
-              `Parameter "${arg.name}" for computed property "c:${token.name}" must have a value.`,
+              t("contentErrors.paramNoValue", { param: arg.name, property: `c:${token.name}` }),
             );
           } else if (param.type === "Integer" && !/^-?\d+$/.test(arg.value)) {
             errors.push(
-              `Parameter "${arg.name}" for computed property "c:${token.name}" must be a whole number.`,
+              t("contentErrors.paramNotInteger", { param: arg.name, property: `c:${token.name}` }),
             );
           } else if (
             param.type === "Boolean" &&
@@ -253,7 +254,7 @@ export function validateContent(
             arg.value !== "false"
           ) {
             errors.push(
-              `Parameter "${arg.name}" for computed property "c:${token.name}" must be "true" or "false".`,
+              t("contentErrors.paramNotBoolean", { param: arg.name, property: `c:${token.name}` }),
             );
           }
         }
@@ -261,7 +262,7 @@ export function validateContent(
         for (const param of property.params) {
           if (!seen.has(param.name)) {
             errors.push(
-              `Missing parameter "${param.name}" for computed property "c:${token.name}".`,
+              t("contentErrors.missingParam", { param: param.name, property: `c:${token.name}` }),
             );
           }
         }
@@ -270,14 +271,14 @@ export function validateContent(
     }
   }
 
-  if (stack.length > 0) errors.push(`Unclosed tag(s): ${stack.join(", ")}.`);
+  if (stack.length > 0) errors.push(t("contentErrors.unclosedTags", { tags: stack.join(", ") }));
 
   // The tokenizer only matches a *complete* {{ name }} or {{ c:name(...) }} —
   // a dangling, never-closed "{{" silently becomes plain text and needs its own check.
   const danglingPattern =
     /\{\{(?!\s*[A-Za-z0-9_]*\s*\}\}|\s*c:[A-Za-z0-9_]*\([^{}]*\)\s*\}\})/;
   if (danglingPattern.test(raw ?? "")) {
-    errors.push('Found an unclosed "{{" variable or computed property reference.');
+    errors.push(t("contentErrors.danglingReference", { reference: "{{" }));
   }
 
   return errors;

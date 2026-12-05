@@ -5,18 +5,18 @@
     class="w-[40vw] min-w-100 max-w-none">
     <template #header>
       <SlideoverHeader
-        title="Edit operation node"
+        :title="t('operationEditor.title')"
         @close="close"
         :save-content="save" />
     </template>
     <template #body>
       <div class="h-full">
-        <SlideoverSection label="Properties" />
+        <SlideoverSection :label="t('nodeEditor.properties')" />
         <div class="flex flex-col gap-4 justify-start items-start">
-          <UFormField class="w-full" label="Variable to modify">
+          <UFormField class="w-full" :label="t('operationEditor.variable')">
             <USelectMenu
               class="w-full"
-              placeholder="Select variable"
+              :placeholder="t('operationEditor.selectVariable')"
               :model-value="variableName"
               :items="variableItems"
               value-key="value"
@@ -27,7 +27,7 @@
           <div
             v-if="variableName"
             class="flex flex-row items-center justify-center gap-4 w-full">
-            <UFormField class="flex-2" label="Action">
+            <UFormField class="flex-2" :label="t('operationEditor.action')">
               <USelect
                 class="w-full"
                 v-model="action"
@@ -60,7 +60,7 @@
                     :icon="
                       selectedType ? typeMeta[selectedType].icon : undefined
                     "
-                    placeholder="Value"
+                    :placeholder="t('conditionInput.value')"
                     class="flex-1" />
                 </template>
               </div>
@@ -68,7 +68,7 @@
           </div>
         </div>
         <div v-if="variableName" class="mt-8">
-          <SlideoverSection label="Operation" />
+          <SlideoverSection :label="t('operationEditor.operation')" />
           <div
             class="bg-muted mt-2 p-4 rounded-none border-accented border flex flex-row justify-start items-center gap-2">
             <UIcon name="material-symbols:settings-sharp" class="size-5" />
@@ -94,6 +94,9 @@ import type {
 import { useContentStore } from "../../../stores/content.ts";
 import { useWidget } from "../../../composables/widget.ts";
 import { useConditionUtils } from "../../../utils/conditionUtils.ts";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const { displayError } = useWidget();
 const { storyNodes, storyVariables } = useContentStore();
@@ -137,26 +140,28 @@ const variableItems = computed(() =>
   })),
 );
 
-const allActionItems: { label: string; value: ActionValue }[] = [
-  { label: "Set to", value: "set" },
-  { label: "Add", value: "add" },
-  { label: "Subtract", value: "subtract" },
-];
+const allActionItems = computed<{ label: string; value: ActionValue }[]>(
+  () => [
+    { label: t("operationEditor.actions.set"), value: "set" },
+    { label: t("operationEditor.actions.add"), value: "add" },
+    { label: t("operationEditor.actions.subtract"), value: "subtract" },
+  ],
+);
 
 const actionItems = computed(() => {
-  if (selectedType.value === "Integer") return allActionItems;
-  return allActionItems.filter((a) => a.value === "set");
+  if (selectedType.value === "Integer") return allActionItems.value;
+  return allActionItems.value.filter((a) => a.value === "set");
 });
 
 const targetLabel = computed(() => {
-  if (action.value === "add") return "Amount to add";
-  if (action.value === "subtract") return "Amount to subtract";
-  return "New value";
+  if (action.value === "add") return t("operationEditor.targets.add");
+  if (action.value === "subtract") return t("operationEditor.targets.subtract");
+  return t("operationEditor.targets.set");
 });
 
 const targetItems = computed(() => {
   const literalItem = {
-    label: "Literal value",
+    label: t("operationEditor.literalValue"),
     value: LITERAL_SENTINEL,
     icon: "i-lucide-pencil",
   };
@@ -250,34 +255,34 @@ watch(isOpen, (open) => {
 
 function validate(): boolean {
   if (!variableName.value) {
-    displayError("Select a variable to modify!");
+    displayError(t("operationEditor.errors.noVariable"));
     return false;
   }
   if (!selectedType.value) {
-    displayError("The selected variable no longer exists!");
+    displayError(t("operationEditor.errors.variableMissing"));
     return false;
   }
   if (
     (action.value === "add" || action.value === "subtract") &&
     selectedType.value !== "Integer"
   ) {
-    displayError("Add/subtract can only be used on Integer variables!");
+    displayError(t("operationEditor.errors.integerOnly"));
     return false;
   }
   if (targetKind.value === "variable" && !targetVariableName.value) {
-    displayError("Select a variable to use as the value!");
+    displayError(t("operationEditor.errors.noTargetVariable"));
     return false;
   }
   if (targetKind.value === "literal") {
     if (targetLiteralValue.value === "") {
-      displayError("Enter a value for this operation!");
+      displayError(t("operationEditor.errors.noValue"));
       return false;
     }
     if (
       selectedType.value === "Integer" &&
       isNaN(Number(targetLiteralValue.value))
     ) {
-      displayError("The value must be a valid number!");
+      displayError(t("operationEditor.errors.notNumber"));
       return false;
     }
   }
@@ -305,7 +310,7 @@ function save(): boolean {
   const node: AnyStoryNode = storyNodes[props.operationNodeId];
   if (!node) {
     displayError(
-      `An error occurred: Node "${props.operationNodeId}" does not exist (anymore)`,
+      t("nodeEditor.errors.nodeMissing", { id: props.operationNodeId }),
     );
     return false;
   }

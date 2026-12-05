@@ -141,15 +141,15 @@ function resolveStoryVariableInCondition(
     <div class="flex flex-col lg:flex-row gap-2 justify-between mb-12">
       <div
         class="flex flex-row gap-2 items-center justify-between lg:justify-start">
-        <h2>Story Variables</h2>
+        <h2>{{ $t("storyVariables.title") }}</h2>
         <Help
-          title="Story Variables"
-          messageHtml='<p>Story variables hold the state of your project and stories globally. They are used for <span class="text-primary">templating</span> in your dialogue sentences and are responsible for <span class="text-primary">logic</span> in your stories.<span class="text-primary">Branches, Conditions</span> and <span class="text-primary">story nodes</span> use story variables to execute logic.<br><br>Story variables can be mutated in the Shakespeare editor using <span class="text-primary">Operation nodes</span>.<br><br>Story variables can also be read and mutated inside of Unity. Use the <span class="text-primary">GetVariable&lt;T&gt;</span> and <span class="text-primary">SetVariable&lt;T&gt;</span> methods of your <span class="text-primary">ShakespeareCore</span> instance to access variables at runtime.</p>' />
+          :title="$t('storyVariables.title')"
+          :messageHtml="$t('storyVariables.help')" />
       </div>
       <UButton
         icon="material-symbols:add-box-sharp"
         @click="addStoryVariableModalOpen = true"
-        >New Variable</UButton
+        >{{ $t("storyVariables.new") }}</UButton
       >
     </div>
 
@@ -166,7 +166,7 @@ function resolveStoryVariableInCondition(
     <template v-else>
       <div class="flex flex-col items-center justify-center text-muted">
         <UIcon name="mingcute:empty-box-fill" class="w-12 h-12" />
-        <span>No story variables defined</span>
+        <span>{{ $t("storyVariables.empty") }}</span>
       </div>
     </template>
 

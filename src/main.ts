@@ -16,6 +16,7 @@ import Export from './pages/Export.vue'
 import Settings from './pages/Settings.vue'
 import StoryBoard from './pages/StoryBoard.vue'
 import { useAppStore } from './stores/app.ts'
+import i18n from './i18n'
 
 const app = createApp(App);
 
@@ -36,6 +37,7 @@ const router = createRouter({
 app.use(pinia);
 app.use(router);
 app.use(ui);
+app.use(i18n);
 
 const appStore = useAppStore();
 appStore.resolvePlatform();

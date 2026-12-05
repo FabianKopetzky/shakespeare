@@ -58,7 +58,7 @@ function confirmOpen(): void {
             {{ props.project.path }}
           </p>
           <p v-else class="ml-2 text-error text-sm max-w-70 truncate">
-            Path does not exist anymore
+            {{ $t("projectItem.missing") }}
           </p>
         </UTooltip>
       </div>
@@ -66,7 +66,7 @@ function confirmOpen(): void {
         <template v-if="!props.isCurrent">
           <UTooltip
             v-if="props.project.exists"
-            text="Open project"
+            :text="$t('projectItem.open')"
             :delayDuration="50">
             <UButton
               @click="
@@ -81,7 +81,7 @@ function confirmOpen(): void {
               :ui="{ base: 'flex items-center justify-center' }"
               icon="material-symbols:file-open-sharp"
           /></UTooltip>
-          <UTooltip text="Remove from list" :delayDuration="50">
+          <UTooltip :text="$t('projectItem.remove')" :delayDuration="50">
             <UButton
               @click="
                 () => {
@@ -98,7 +98,7 @@ function confirmOpen(): void {
           </UTooltip>
           <UTooltip
             v-if="props.project.exists"
-            text="Delete project file"
+            :text="$t('projectItem.delete')"
             :delayDuration="50">
             <UButton
               @click="showDeleteConfirm = true"
@@ -114,7 +114,7 @@ function confirmOpen(): void {
             class="size-4 text-primary"
             name="material-symbols:kid-star-sharp" />
           <span class="select-none font-semibold text-primary text-sm"
-            >Current</span
+            >{{ $t("projectItem.current") }}</span
           >
         </div>
       </div>
@@ -123,25 +123,37 @@ function confirmOpen(): void {
 
   <ConfirmDialog
     v-model:open="showDeleteConfirm"
-    title="Delete project file"
-    :description="`Are you sure you want to delete the project ${props.project.name}? The file ${props.project.path} will be removed from your disk, but already compiled or downloaded files remain untouched. This cannot be undone.`"
-    confirm-label="Delete"
+    :title="$t('projectItem.deleteConfirm.title')"
+    :description="
+      $t('projectItem.deleteConfirm.description', {
+        project: props.project.name,
+        path: props.project.path,
+      })
+    "
+    :confirm-label="$t('common.delete')"
     color="error"
     icon="material-symbols:delete-outline-sharp"
     @confirm="confirmDelete" />
   <ConfirmDialog
     v-model:open="showRemoveConfirm"
-    title="Remove from list"
-    :description="`Remove ${props.project.name} from your project list? The file ${props.project.path} stays on your disk, and you can import it again at any time.`"
-    confirm-label="Remove"
+    :title="$t('projectItem.removeConfirm.title')"
+    :description="
+      $t('projectItem.removeConfirm.description', {
+        project: props.project.name,
+        path: props.project.path,
+      })
+    "
+    :confirm-label="$t('projectItem.removeConfirm.confirm')"
     color="primary"
     icon="material-symbols:playlist-remove"
     @confirm="confirmRemove" />
   <ConfirmDialog
     v-model:open="showOpenConfirm"
-    title="Open project"
-    :description="`Are you sure you want to open ${props.project.name}? Changes in your current project will not be saved. Verify that your current project is saved before opening a new project.`"
-    confirm-label="Open"
+    :title="$t('projectItem.openConfirm.title')"
+    :description="
+      $t('projectItem.openConfirm.description', { project: props.project.name })
+    "
+    :confirm-label="$t('projectItem.openConfirm.confirm')"
     color="primary"
     icon="material-symbols:file-open-sharp"
     @confirm="confirmOpen" />

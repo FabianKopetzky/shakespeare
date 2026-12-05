@@ -1,10 +1,9 @@
 <template>
   <div class="h-full flex flex-col">
     <div>
-      <h1>Schema</h1>
+      <h1>{{ t("schemaPage.title") }}</h1>
       <span class="self-end text-dimmed text-balance"
-        >Define variables & events, add languages and extend the data models
-        with your own custom fields.</span
+        >{{ t("schemaPage.description") }}</span
       >
     </div>
     <div class="w-full h-0.5 bg-accented mt-12 mb-6" />
@@ -47,27 +46,31 @@ import EventEditor from "../components/forms/EventEditor.vue";
 import LanguageEditor from "../components/forms/LanguageEditor.vue";
 import StoryVariableEditor from "../components/forms/StoryVariableEditor.vue";
 import TextColorEditor from "../components/forms/TextColorEditor.vue";
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 
-const sections = [
+const { t } = useI18n();
+
+const sections = computed(() => [
   {
-    label: "Languages",
+    label: t("schemaPage.tabs.languages"),
     icon: "material-symbols:translate",
     slot: "languages",
   },
   {
-    label: "Variables",
+    label: t("schemaPage.tabs.variables"),
     icon: "material-symbols:code-xml-sharp",
     slot: "variables",
   },
   {
-    label: "Events & Properties",
+    label: t("schemaPage.tabs.events"),
     icon: "ic:sharp-electric-bolt",
     slot: "events",
   },
   {
-    label: "Model Extensions",
+    label: t("schemaPage.tabs.model"),
     icon: "mdi:database-plus",
     slot: "model",
   },
-];
+]);
 </script>

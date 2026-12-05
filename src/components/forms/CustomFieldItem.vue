@@ -39,7 +39,9 @@ function confirmDelete(): void {
         <span class="ml-4 text-dimmed">{{ props.field.type }}</span>
         <span class="ml-4 text-dimmed"
           >{{ props.field.defaultValue }}
-          <span class="text-xs opacity-45">(default)</span></span
+          <span class="text-xs opacity-45">{{
+            $t("storyVariables.defaultSuffix")
+          }}</span></span
         >
       </div>
       <div class="flex flex-row">
@@ -48,7 +50,11 @@ function confirmDelete(): void {
             class="mr-2 text-dimmed h-6 w-auto aspect-square"
             :name="fieldMeta[props.field.model].icon" />
           <span class="text-dimmed whitespace-nowrap"
-            >Extends {{ fieldMeta[props.field.model].label }}</span
+            >{{
+              $t("extensions.extends", {
+                model: fieldMeta[props.field.model].label,
+              })
+            }}</span
           >
         </div>
         <UButton
@@ -76,9 +82,11 @@ function confirmDelete(): void {
 
   <ConfirmDialog
     v-model:open="showDeleteConfirm"
-    title="Delete story variable"
-    :description="`Are you sure you want to delete '${props.field.name}'? All instances of this field will be deleted. This cannot be undone.`"
-    confirm-label="Delete"
+    :title="$t('extensions.deleteConfirm.title')"
+    :description="
+      $t('extensions.deleteConfirm.description', { field: props.field.name })
+    "
+    :confirm-label="$t('common.delete')"
     color="error"
     icon="material-symbols:delete-outline-sharp"
     @confirm="confirmDelete" />

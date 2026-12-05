@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useI18n } from "vue-i18n";
+
 interface Props {
   title?: string;
   description?: string;
@@ -8,16 +10,14 @@ interface Props {
   icon?: string;
 }
 
-withDefaults(defineProps<Props>(), {
-  title: "Are you sure?",
-  description: "This action cannot be undone.",
-  confirmLabel: "Confirm",
-  cancelLabel: "Cancel",
+// text defaults come from en.json, so they follow the editor language
+const props = withDefaults(defineProps<Props>(), {
   color: "error",
   icon: "material-symbols:warning-outline",
 });
 
 const open = defineModel<boolean>("open", { default: false });
+const { t } = useI18n();
 
 const emit = defineEmits<{
   (e: "confirm"): void;
@@ -35,20 +35,20 @@ function onCancel() {
 </script>
 
 <template>
-  <UModal v-model:open="open" :title="title">
+  <UModal v-model:open="open" :title="props.title ?? t('confirmDialog.title')">
     <template #body>
       <div class="flex flex-row gap-4 items-start">
-        <p>{{ description }}</p>
+        <p>{{ props.description ?? t("confirmDialog.description") }}</p>
       </div>
     </template>
 
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="onCancel">
-          {{ cancelLabel }}
+          {{ props.cancelLabel ?? t("common.cancel") }}
         </UButton>
         <UButton :color="color" @click="onConfirm">
-          {{ confirmLabel }}
+          {{ props.confirmLabel ?? t("common.confirm") }}
         </UButton>
       </div>
     </template>

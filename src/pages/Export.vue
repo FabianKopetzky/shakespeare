@@ -1,30 +1,32 @@
 <template>
   <div class="h-full">
     <div>
-      <h1>Export</h1>
+      <h1>{{ $t("exportPage.title") }}</h1>
       <span class="self-end text-dimmed text-balance"
-        >Save, download and compile your project for Unity. Also bulk import
-        translations with .csv files!</span
+        >{{ $t("exportPage.description") }}</span
       >
     </div>
     <div class="w-full h-0.5 bg-accented mt-12 mb-6" />
 
-    <PageSection title="Project" />
+    <PageSection :title="$t('exportPage.project.title')" />
 
     <div class="flex flex-col gap-2 mt-4 w-[70%]">
-      <p>
-        Download the project file to the
-        <span class="text-primary">Downloads</span> folder of your device.
-      </p>
+      <i18n-t keypath="exportPage.project.download" tag="p">
+        <template #folder>
+          <span class="text-primary">{{ $t("exportPage.downloadsFolder") }}</span>
+        </template>
+      </i18n-t>
       <span class="text-dimmed text-sm"
-        >The project file is a single .json file containing your entire project.
-        You can backup this file to create a backup of your project or share it
-        with team members.
-        <span v-if="isNativeApp" class="text-dimmed text-sm"
-          >The project file also sits at
-          <span class="text-primary text-sm">{{ currentProjectPath }}</span> on
-          your machine. Shakespeare loads it from there.
-        </span></span
+        >{{ $t("exportPage.project.info") }}
+        <i18n-t
+          v-if="isNativeApp"
+          keypath="exportPage.project.location"
+          tag="span"
+          class="text-dimmed text-sm">
+          <template #path>
+            <span class="text-primary text-sm">{{ currentProjectPath }}</span>
+          </template>
+        </i18n-t></span
       >
 
       <div class="flex flex-row gap-4 mt-8">
@@ -34,36 +36,33 @@
           icon="material-symbols:download-sharp"
           class="w-fit"
           @click="exportProject"
-          >Download project file</UButton
+          >{{ $t("exportPage.project.downloadButton") }}</UButton
         >
         <UButton
           v-if="isNativeApp"
           color="secondary"
           variant="soft"
           icon="material-symbols:folder-open-sharp"
-          >Open project location</UButton
+          >{{ $t("exportPage.project.openLocation") }}</UButton
         >
       </div>
     </div>
-    <PageSection title="Compile" />
+    <PageSection :title="$t('exportPage.compile.title')" />
 
     <div class="flex flex-col gap-2 mt-4 w-[70%]">
-      <p>
-        Compiling your project means splitting your stories and translations
-        into multiple .json files and structuring them so that the
-        <span class="text-primary">Shakespeare Unity Package</span> can load and
-        process them.
-      </p>
+      <i18n-t keypath="exportPage.compile.intro" tag="p">
+        <template #package>
+          <span class="text-primary">{{ $t("exportPage.compile.package") }}</span>
+        </template>
+      </i18n-t>
       <span class="text-dimmed text-sm"
-        >Compiling creates a project main file called
-        <span class="text-dimmed text-sm">main.json</span> and a file for every
-        story for every translation. This allows Unity to only load data that is
-        actually required into memory. Do not rename the generated files!</span
+        >{{ $t("exportPage.compile.info", { file: "main.json" }) }}</span
       >
-      <p class="mt-8">
-        Compile and download the files to the
-        <span class="text-primary">Downloads</span> folder.
-      </p>
+      <i18n-t keypath="exportPage.compile.download" tag="p" class="mt-8">
+        <template #folder>
+          <span class="text-primary">{{ $t("exportPage.downloadsFolder") }}</span>
+        </template>
+      </i18n-t>
       <div class="flex flex-row gap-4">
         <UButton
           color="primary"
@@ -71,28 +70,33 @@
           icon="material-symbols:build-sharp"
           class="w-fit"
           @click="compileAndDownloadAll"
-          >Compile & download all</UButton
+          >{{ $t("exportPage.compile.downloadAll") }}</UButton
         >
         <UButton
           @click="downloadCompiledProject"
           color="secondary"
           variant="soft"
-          >Only project main</UButton
+          >{{ $t("exportPage.compile.onlyMain") }}</UButton
         >
         <UButton
           @click="downloadCompiledStories"
           color="secondary"
           variant="soft"
-          >Only stories</UButton
+          >{{ $t("exportPage.compile.onlyStories") }}</UButton
         >
       </div>
 
-      <p v-if="isNativeApp" class="mt-8">
-        Compile and build the files directly into your Unity project. Configure
-        the
-        <span class="text-primary">Unity Streaming Assets Path</span> in the
-        project settings.
-      </p>
+      <i18n-t
+        v-if="isNativeApp"
+        keypath="exportPage.compile.build"
+        tag="p"
+        class="mt-8">
+        <template #setting>
+          <span class="text-primary">{{
+            $t("settings.streamingAssetsPath.label")
+          }}</span>
+        </template>
+      </i18n-t>
       <div v-if="isNativeApp" class="flex flex-row gap-4">
         <UButton
           color="primary"
@@ -100,23 +104,19 @@
           icon="material-symbols:construction"
           class="w-fit"
           @click="compileAndBuildAll"
-          >Compile & build all</UButton
+          >{{ $t("exportPage.compile.buildAll") }}</UButton
         >
         <UButton @click="buildProject" color="secondary" variant="soft"
-          >Only project main</UButton
+          >{{ $t("exportPage.compile.onlyMain") }}</UButton
         >
         <UButton @click="buildStories" color="secondary" variant="soft"
-          >Only stories</UButton
+          >{{ $t("exportPage.compile.onlyStories") }}</UButton
         >
       </div>
     </div>
-    <PageSection title="Translations" />
+    <PageSection :title="$t('exportPage.translations.title')" />
     <div v-if="languages.length > 1" class="flex flex-col gap-2 mt-4 w-[70%]">
-      <p>
-        Export all translations into a single .csv file and edit them all at
-        once, give them to a translator or automatically translate them. Import
-        a translation file to automatically translate your project.
-      </p>
+      <p>{{ $t("exportPage.translations.intro") }}</p>
       <div class="flex flex-row gap-4 mt-8">
         <UButton
           color="primary"
@@ -124,7 +124,7 @@
           icon="material-symbols:table-edit-sharp"
           class="w-fit"
           @click="exportTranslationsOpen = true"
-          >Export translations</UButton
+          >{{ $t("exportPage.translations.export") }}</UButton
         >
         <UButton
           color="primary"
@@ -132,7 +132,7 @@
           icon="material-symbols:table-convert-sharp"
           class="w-fit"
           @click="importTranslationsOpen = true"
-          >Import translations</UButton
+          >{{ $t("exportPage.translations.import") }}</UButton
         >
       </div>
     </div>
@@ -141,8 +141,7 @@
       class="flex flex-col flex-1 self-center items-center justify-center text-muted">
       <UIcon name="mingcute:empty-box-fill" class="w-12 h-12" />
       <span
-        >No translations in your project. You need at least one additional
-        language in your project to use the translation service.</span
+        >{{ $t("exportPage.translations.empty") }}</span
       >
     </div>
     <div class="h-12" />

@@ -5,16 +5,16 @@
     class="w-[40vw] min-w-100 max-w-none">
     <template #header>
       <SlideoverHeader
-        title="Edit random node"
+        :title="t('randomEditor.title')"
         @close="close"
         :save-content="save" />
     </template>
     <template #body>
       <div class="h-full">
-        <SlideoverSection label="Branches" />
+        <SlideoverSection :label="t('randomEditor.branches')" />
         <div class="flex flex-col gap-4">
           <div v-if="!branches || branches.length === 0">
-            No branches yet. Add one to get started.
+            {{ t("randomEditor.empty") }}
           </div>
 
           <div
@@ -23,7 +23,7 @@
             class="mb-2">
             <div class="flex flex-row justify-between items-center">
               <span class="font-semibold"
-                >Branch {{ index + 1 }}
+                >{{ t("nodes.branch.output", { index: index + 1 }) }}
                 <span class="font-medium text-dimmed">
                   | {{ chanceFor(branch) }}%</span
                 ></span
@@ -36,14 +36,14 @@
                 @click="removeBranch(branch.id)" />
             </div>
 
-            <UFormField class="w-full" label="Weight">
+            <UFormField class="w-full" :label="t('randomEditor.weight')">
               <UInput
                 v-model.number="branch.weight"
                 type="number"
                 :min="0"
                 step="1"
                 class="w-full"
-                placeholder="Weight" />
+                :placeholder="t('randomEditor.weight')" />
             </UFormField>
           </div>
 
@@ -53,7 +53,7 @@
             class="self-end"
             @click="addBranch">
             <UIcon name="material-symbols:add-box-sharp" />
-            Add branch
+            {{ t("branchEditor.addBranch") }}
           </UButton>
         </div>
       </div>
@@ -70,6 +70,9 @@ import {
 } from "../../../types/schema.ts";
 import { useContentStore } from "../../../stores/content.ts";
 import { useWidget } from "../../../composables/widget.ts";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const { displayError } = useWidget();
 const { storyNodes } = useContentStore();
@@ -120,7 +123,7 @@ function addBranch(): void {
 
 function removeBranch(id: string | number): void {
   if (branches.value.length <= 1) {
-    displayError("A random node is required to have at least one branch!");
+    displayError(t("randomEditor.errors.minOneBranch"));
     return;
   }
   branches.value = (branches.value ?? []).filter((b) => b.id !== id);
@@ -129,23 +132,17 @@ function removeBranch(id: string | number): void {
 function save(): boolean {
   const node: AnyStoryNode = storyNodes[props.randomNodeId];
   if (!node) {
-    displayError(
-      `An error occurred: Node "${props.randomNodeId}" does not exist (anymore)`,
-    );
+    displayError(t("nodeEditor.errors.nodeMissing", { id: props.randomNodeId }));
     return false;
   }
 
   if (!branches.value || branches.value.length <= 0) {
-    displayError(
-      "Cannot save node without any branches. Please add a branch to continue.",
-    );
+    displayError(t("randomEditor.errors.noBranches"));
     return false;
   }
 
   if (totalWeight.value <= 0) {
-    displayError(
-      "Total weight of 0 is not allowed. Please make sure to add the desired weight to branches!",
-    );
+    displayError(t("randomEditor.errors.zeroWeight"));
     return false;
   }
 

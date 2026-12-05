@@ -22,14 +22,13 @@ const emit = defineEmits<{
           props.storyName
         }}</span>
         <span class="text-dimmed text-sm"
-          >{{ props.nodeCount }}
-          {{ props.nodeCount === 1 ? "node" : "nodes" }}</span
+          >{{ $t("storyElement.nodes", props.nodeCount) }}</span
         >
       </div>
       <div class="h-[70%] ml-8 mr-2 bg-accented w-px" />
       <UTooltip
         v-for="node in props.nodes"
-        :text="`Insert ${node.label} node`"
+        :text="$t('storyGraph.insertNode', { type: node.label })"
         :content="{ side: 'top', sideOffset: 12, collisionPadding: 8 }">
         <UButton
           @click="emit('addNode', node.type)"
@@ -41,7 +40,7 @@ const emit = defineEmits<{
       </UTooltip>
     </div>
     <Help
-      title="Story Graph"
-      message-html="<p>The story graph is used to draft and create interactive stories.<br><br><span class='text-primary font-semibold'>Nodes</span><br>Create nodes using the toolbar or right click in the editor. Configure the node to your liking by clicking on it (play a dialogue, execute logic...). Drag connections from the output pins to the desired next node. Right click a node to set it as the graph's starting point or to delete it.<br><br><span class='font-semibold text-primary'>Connections</span><br>A connection is a line from a node output to a node input. Simply drag from a pin to create a connection. To delete a connection, click on it to select it and press the <span class=text-toned>delete</span> key on your keyboard, or delete the node the connection leads to.</p>" />
+      :title="$t('storyGraph.title')"
+      :message-html="$t('storyGraph.help')" />
   </div>
 </template>

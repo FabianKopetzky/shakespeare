@@ -8,6 +8,9 @@ import type {
 } from "../../types/schema";
 import { useWidget } from "../../composables/widget";
 import { useConditionUtils } from "../../utils/conditionUtils";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 interface Props {
   computedProperty: ComputedProperty | undefined;
@@ -68,12 +71,12 @@ function submit() {
         type === "Integer" &&
         (arg.value === "" || isNaN(Number(arg.value)))
       ) {
-        displayError(`Parameter "${arg.name}" must be a valid number`);
+        displayError(t("computed.args.errors.notNumber", { param: arg.name }));
         return;
       }
     } else {
       if (!arg.value || arg.value === "") {
-        displayError(`No variable selected for parameter "${arg.name}"`);
+        displayError(t("computed.args.errors.noVariable", { param: arg.name }));
         return;
       }
     }
@@ -92,13 +95,13 @@ function submit() {
     v-model:open="open"
     :title="
       computedProperty
-        ? `Configure ${computedProperty.name}`
-        : 'Configure property'
+        ? t('computed.args.title', { property: computedProperty.name })
+        : t('computed.args.titleFallback')
     ">
     <template #body>
       <div v-if="computedProperty" class="flex flex-col gap-3">
         <span v-if="localArgs.length === 0" class="text-sm text-muted italic">
-          This property takes no parameters.
+          {{ t("computed.args.noParams") }}
         </span>
 
         <div
@@ -121,13 +124,13 @@ function submit() {
                 :color="arg.kind === 'literal' ? 'primary' : 'neutral'"
                 :variant="arg.kind === 'literal' ? 'solid' : 'outline'"
                 @click="setArgKind(arg, 'literal')">
-                Literal
+                {{ t("computed.args.literal") }}
               </UButton>
               <UButton
                 :color="arg.kind === 'variable' ? 'primary' : 'neutral'"
                 :variant="arg.kind === 'variable' ? 'solid' : 'outline'"
                 @click="setArgKind(arg, 'variable')">
-                Variable
+                {{ t("computed.args.variable") }}
               </UButton>
             </div>
           </div>
@@ -159,10 +162,13 @@ function submit() {
               :items="variableOptionsFor(paramType(arg.name)!)"
               value-key="value"
               label-key="label"
-              placeholder="Select a variable" />
+              :placeholder="t('computed.args.selectVariable')" />
             <span v-else class="text-sm text-dimmed">
-              No variables of type "{{ typeMeta[paramType(arg.name)!].label }}"
-              available
+              {{
+                t("computed.args.noVariables", {
+                  type: typeMeta[paramType(arg.name)!].label,
+                })
+              }}
             </span>
           </template>
         </div>
@@ -171,9 +177,9 @@ function submit() {
     <template #footer>
       <div class="flex flex-row gap-2 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="open = false">
-          Cancel
+          {{ $t("common.cancel") }}
         </UButton>
-        <UButton @click="submit">Save</UButton>
+        <UButton @click="submit">{{ t("common.save") }}</UButton>
       </div>
     </template>
   </UModal>

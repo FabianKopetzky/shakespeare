@@ -7,6 +7,9 @@ import CustomFieldInput from "./CustomFieldInput.vue";
 import { useAppStore } from "../../stores/app.ts";
 import { useProjectHandler } from "../../composables/projectHandler.ts";
 import { storeToRefs } from "pinia";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const { customFields, dialogues, stories, storyNodes, settings } =
   storeToRefs(useContentStore());
@@ -184,10 +187,13 @@ const branchExtensions = computed(() =>
   customFields.value.filter((f) => f.model === "branch"),
 );
 const extensionLists = computed(() => [
-  { label: "Dialogue Extensions", fields: dialogueExtensions.value },
-  { label: "Dialogue Sentence Extensions", fields: sentenceExtensions.value },
-  { label: "Story Extensions", fields: storyExtensions.value },
-  { label: "Branch Extensions", fields: branchExtensions.value },
+  { label: t("extensions.groups.dialogue"), fields: dialogueExtensions.value },
+  {
+    label: t("extensions.groups.dialogueSentence"),
+    fields: sentenceExtensions.value,
+  },
+  { label: t("extensions.groups.story"), fields: storyExtensions.value },
+  { label: t("extensions.groups.branch"), fields: branchExtensions.value },
 ]);
 </script>
 
@@ -196,15 +202,15 @@ const extensionLists = computed(() => [
     <div class="flex flex-col sm:flex-row gap-2 justify-between mb-12">
       <div
         class="flex flex-row gap-2 items-center justify-between sm:justify-start">
-        <h2>Model Extensions</h2>
+        <h2>{{ t("extensions.title") }}</h2>
         <Help
-          title="Model Extensions"
-          messageHtml="<p>Custom fields allow you to extend the data models of <span class=text-primary>Stories, Dialogues, Dialogue Sentences</span> and <span class=text-primary>Branches</span>. To extend a model, add a field targeting the desired model and define its data type. In the editor, these fields will now show up for you to edit.<br><br>Custom fields can be used to add your own data, such as <span class=text-primary>character names</span> to dialogues, <span class=text-primary>types</span> to branches or even <span class=text-primary>audio file names</span> to dialogue sentences to add a voice over in your app.<br><br>In Unity, you can access custom fields using <code class=text-primary>CustomFields.GetField(fieldName)</code> on the model to directly resolve the value of that field. These can be used as direct values, point to objects in a game database or in any way you like.</p>" />
+          :title="t('extensions.title')"
+          :messageHtml="t('extensions.help')" />
       </div>
       <UButton
         icon="material-symbols:add-box-sharp"
         @click="addCustomFieldModalOpen = true"
-        >New Field</UButton
+        >{{ t("extensions.new") }}</UButton
       >
     </div>
 
@@ -225,7 +231,7 @@ const extensionLists = computed(() => [
     <template v-else>
       <div class="flex flex-col items-center justify-center text-muted">
         <UIcon name="mingcute:empty-box-fill" class="w-12 h-12" />
-        <span>No model extensions defined</span>
+        <span>{{ t("extensions.empty") }}</span>
       </div>
     </template>
 

@@ -8,6 +8,7 @@ import { storeToRefs } from "pinia";
 import { useAppStore } from "../../stores/app";
 import { useContentStore } from "../../stores/content";
 import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
+import { useI18n } from "vue-i18n";
 
 interface Props {
   mode?: FormMode;
@@ -18,6 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const open = defineModel<boolean>("open", { default: false });
+const { t } = useI18n();
 const router = useRouter();
 
 const { projectLoaded, isNativeApp } = storeToRefs(useAppStore());
@@ -69,35 +71,31 @@ watch(open, (isOpen) => {
 
 function validate(): boolean {
   if (!title.value) {
-    displayError("Project title cannot be empty");
+    displayError(t("createProject.errors.titleEmpty"));
     return false;
   }
   if (title.value.length > MAX_TITLE_LENGTH) {
-    displayError(
-      `Project title is too long (max. ${MAX_TITLE_LENGTH} characters)`,
-    );
+    displayError(t("createProject.errors.titleTooLong", { max: MAX_TITLE_LENGTH }));
     return false;
   }
   if (!/^[A-Za-z0-9_]+$/.test(title.value)) {
-    displayError(
-      "Only alphanumeric values and '_' are allowed for the project title",
-    );
+    displayError(t("createProject.errors.titleInvalid"));
     return false;
   }
   if (RESERVED_FILENAMES.test(title.value)) {
-    displayError(`'${title.value}' is a reserved name and cannot be used`);
+    displayError(t("createProject.errors.titleReserved", { title: title.value }));
     return false;
   }
   if (!author.value.trim()) {
-    displayError("Project author cannot be empty");
+    displayError(t("createProject.errors.authorEmpty"));
     return false;
   }
   if (author.value.length >= 35) {
-    displayError("Project author is too long (max. 34 characters)");
+    displayError(t("createProject.errors.authorTooLong", { max: 34 }));
     return false;
   }
   if (showDirectoryInput.value && !directory.value) {
-    displayError("Please choose a directory for your project");
+    displayError(t("messages.chooseDirectory"));
     return false;
   }
   return true;
@@ -122,7 +120,7 @@ async function onConfirm(): Promise<void> {
   );
   if (!res) return;
 
-  displaySuccess(`Successfully created project ${title.value}`);
+  displaySuccess(t("createProject.created", { project: title.value }));
   router.push("/");
 
   title.value = "";
@@ -161,26 +159,30 @@ function onCancel() {
 <template>
   <UModal
     v-model:open="open"
-    :title="props.mode === 'Create' ? 'Create new project' : 'Update project'">
+    :title="
+      props.mode === 'Create'
+        ? t('createProject.createTitle')
+        : t('createProject.updateTitle')
+    ">
     <template #body>
       <div class="flex flex-col gap-3">
-        <UFormField class="w-full" label="Project title">
+        <UFormField class="w-full" :label="t('createProject.projectTitle')">
           <UInput class="w-full" v-model="title" />
         </UFormField>
-        <UFormField class="w-full" label="Project author">
+        <UFormField class="w-full" :label="t('createProject.projectAuthor')">
           <UInput class="w-full" v-model="author" />
         </UFormField>
         <UFormField
           v-if="showDirectoryInput"
           class="w-full"
-          label="Directory"
+          :label="t('createProject.directory')"
           :hint="title ? `${title}.json` : undefined">
           <div class="flex flex-row gap-2 items-center w-full">
             <UInput
               class="w-full"
               readonly
               :model-value="directory"
-              placeholder="No directory selected" />
+              :placeholder="t('createProject.noDirectory')" />
             <UButton
               icon="material-symbols:folder-open-sharp"
               color="secondary"
@@ -194,11 +196,7 @@ function onCancel() {
             <UIcon
               name="material-symbols:warning-outline-sharp"
               class="size-4 mt-0.5 shrink-0" />
-            <span
-              >Don't save your project inside a <i>StreamingAssets</i> folder:
-              everything in there ships with your game, and compiling clears the
-              JSON files in its Shakespeare folder.</span
-            >
+            <span v-html="t('createProject.streamingAssetsWarning')" />
           </p>
         </UFormField>
       </div>
@@ -207,19 +205,33 @@ function onCancel() {
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="onCancel">
-          Cancel
+          {{ t("common.cancel") }}
         </UButton>
         <UButton @click="onSubmit">{{
-          props.mode === "Create" ? "Create project" : "Update project"
+          props.mode === "Create"
+            ? t("createProject.createButton")
+            : t("createProject.updateButton")
         }}</UButton>
       </div>
     </template>
   </UModal>
   <ConfirmDialog
     v-model:open="showUpdateConfirm"
-    title="Confirm update"
-    :description="`Are you sure you want to update the project ${projectTitle} by ${projectAuthor} to ${title} by ${author}? ${isNativeApp ? 'The local files on your machine will also be renamed to reflect the new name. ' : ''}Verify your unity implementation and recompile the project.`"
-    confirm-label="Update"
+    :title="t('createProject.updateConfirm.title')"
+    :description="
+      t(
+        isNativeApp
+          ? 'createProject.updateConfirm.descriptionNative'
+          : 'createProject.updateConfirm.description',
+        {
+          oldTitle: projectTitle,
+          oldAuthor: projectAuthor,
+          title,
+          author,
+        },
+      )
+    "
+    :confirm-label="t('createProject.updateConfirm.confirm')"
     color="primary"
     icon="material-symbols:edit-sharp"
     @confirm="confirmUpdateProject" />

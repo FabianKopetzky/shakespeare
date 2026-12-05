@@ -9,6 +9,9 @@ import {
   guessLanguageIcon,
 } from "../../utils/languageIcons";
 import { storeToRefs } from "pinia";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 interface Props {
   mode: FormMode;
@@ -107,33 +110,31 @@ const emit = defineEmits<{
 
 function submit() {
   if (!languageCode.value || languageCode.value.length <= 0) {
-    displayError("Language code cannot be empty!");
+    displayError(t("languages.errors.codeEmpty"));
     return;
   }
   if (languageCode.value.length >= 8) {
-    displayError("Language code cannot be larger than 7 characters");
+    displayError(t("languages.errors.codeTooLong", { max: 7 }));
     return;
   }
 
   if (!/^[A-Za-z0-9_]+$/.test(languageCode.value)) {
-    displayError(
-      "Only alphanumeric values and '_' are allowed for the language code",
-    );
+    displayError(t("languages.errors.codeInvalid"));
     return;
   }
   if (!languageDisplay.value || languageDisplay.value.length <= 0) {
-    displayError("Language display cannot be empty!");
+    displayError(t("languages.errors.displayEmpty"));
     return;
   }
   if (languageDisplay.value.length >= 20) {
-    displayError("Language display cannot be larger than 19 characters");
+    displayError(t("languages.errors.displayTooLong", { max: 19 }));
     return;
   }
   if (
     props.mode === "Create" &&
     languages.value.find((l) => l.code == languageCode.value)
   ) {
-    displayError("A language with this code already exists!");
+    displayError(t("languages.errors.duplicate"));
     return;
   }
 
@@ -164,13 +165,17 @@ function clear() {
 <template>
   <UModal
     v-model:open="open"
-    :title="props.mode === 'Create' ? 'Add language' : 'Edit language'">
+    :title="
+      props.mode === 'Create'
+        ? t('languages.addTitle')
+        : t('languages.editTitle')
+    ">
     <template #body>
       <div class="flex flex-col gap-4 justify-start items-start">
         <UFormField
           class="w-full"
-          label="Language Code"
-          help="Unique identifier of the language.">
+          :label="t('languages.code')"
+          :help="t('languages.codeHelp')">
           <UInput
             class="w-full"
             :disabled="props.mode !== 'Create'"
@@ -178,11 +183,11 @@ function clear() {
         </UFormField>
         <UFormField
           class="w-full"
-          label="Display"
-          help="How the language is displayed.">
+          :label="t('languages.display')"
+          :help="t('languages.displayHelp')">
           <UInput class="w-full" v-model="languageDisplay" />
         </UFormField>
-        <UFormField class="w-full" label="Icon">
+        <UFormField class="w-full" :label="t('languages.icon')">
           <USelectMenu
             class="w-full"
             v-model="languageIcon"
@@ -197,10 +202,10 @@ function clear() {
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="open = false">
-          Cancel
+          {{ $t("common.cancel") }}
         </UButton>
         <UButton @click="submit">{{
-          props.mode === "Create" ? "Add" : "Update"
+          props.mode === "Create" ? $t("common.add") : $t("common.update")
         }}</UButton>
       </div>
     </template>

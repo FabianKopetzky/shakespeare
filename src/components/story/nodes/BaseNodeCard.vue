@@ -66,6 +66,9 @@ import {
   ENTRY_NODE_ID_KEY,
   STORY_EDITOR_ACTIONS_KEY,
 } from "../../../composables/storyEditorKeys";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 defineOptions({ inheritAttrs: false });
 
@@ -84,13 +87,13 @@ const actions = inject(STORY_EDITOR_ACTIONS_KEY);
 
 const menuItems = computed<ContextMenuItem[]>(() => [
   {
-    label: "Set as entry point",
+    label: t("storyGraph.setEntry"),
     icon: "material-symbols:flag-sharp",
     disabled: isEntry.value,
     onSelect: () => actions?.setEntryNode(props.id),
   },
   {
-    label: "Delete node",
+    label: t("storyGraph.deleteNode"),
     icon: "material-symbols:delete-outline-sharp",
     color: "error",
     onSelect: () => actions?.deleteNode(props.id),

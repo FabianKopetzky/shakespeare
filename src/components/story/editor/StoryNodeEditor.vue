@@ -5,37 +5,37 @@
     class="w-[40vw] min-w-100 max-w-none">
     <template #header>
       <SlideoverHeader
-        title="Edit dialogue node"
+        :title="t('storyNodeEditor.title')"
         @close="close"
         :save-content="save" />
     </template>
     <template #body>
       <div class="h-full">
-        <SlideoverSection label="Properties" />
+        <SlideoverSection :label="t('nodeEditor.properties')" />
 
         <div class="flex flex-col justify-start items-start">
           <UFormField
             class="w-full"
-            label="Dialogue"
-            help="The dialogue that will be played by this node">
+            :label="t('storyNodeEditor.dialogue')"
+            :help="t('storyNodeEditor.dialogueHelp')">
             <div class="flex flex-row gap-2 w-full">
               <USelectMenu
                 class="w-full flex-1"
                 v-model="dialogueNodeId"
                 :items="dialogueNodeItems"
-                placeholder="Select dialogue to play" />
+                :placeholder="t('storyNodeEditor.selectDialogue')" />
               <UButton
                 color="neutral"
                 variant="outline"
                 icon="material-symbols:add-box-sharp"
                 @click="openCreateView">
-                New
+                {{ t("common.new") }}
               </UButton>
             </div>
           </UFormField>
         </div>
         <div v-if="dialogueNode" class="mt-8">
-          <SlideoverSection label="Dialogue" />
+          <SlideoverSection :label="t('storyNodeEditor.dialogue')" />
           <div
             class="bg-muted mt-2 p-4 rounded-none border-accented border flex flex-col justify-start items-start">
             <div class="flex flex-row items-center justify-start gap-2">
@@ -43,7 +43,7 @@
               <span class="font-semibold">{{ dialogueNodeId }}</span>
             </div>
             <span class="text-muted">{{
-              dialogueNode.description || "No description provided"
+              dialogueNode.description || t("storyNodeEditor.noDescription")
             }}</span>
             <div class="flex flex-row gap-2">
               <UButton
@@ -51,14 +51,14 @@
                 color="neutral"
                 class="mt-2"
                 @click="openEditView">
-                Edit
+                {{ t("common.edit") }}
               </UButton>
               <UButton
                 variant="subtle"
                 color="neutral"
                 class="mt-2"
                 @click="openReadView">
-                Preview
+                {{ t("dialogueEditor.preview") }}
               </UButton>
             </div>
           </div>
@@ -85,6 +85,9 @@ import type {
 import { useContentStore } from "../../../stores/content";
 import { useWidget } from "../../../composables/widget.ts";
 import DialogueNodeEditor from "../../dialogue/DialogueNodeEditor.vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const { displayError } = useWidget();
 const { storyNodes, dialogues } = useContentStore();
@@ -161,9 +164,7 @@ watch(isOpen, (open) => {
 function save(): boolean {
   const node: AnyStoryNode = storyNodes[props.storyNodeId];
   if (!node) {
-    displayError(
-      `An error occurred: Node "${props.storyNodeId}" does not exist (anymore)`,
-    );
+    displayError(t("nodeEditor.errors.nodeMissing", { id: props.storyNodeId }));
     return false;
   }
 

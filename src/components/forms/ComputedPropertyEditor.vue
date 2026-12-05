@@ -152,15 +152,15 @@ function resolveComputedPropertyInCondition(
     <div class="flex flex-col xl:flex-row gap-2 justify-between mb-12">
       <div
         class="flex flex-row gap-2 items-center justify-between xl:justify-start">
-        <h2>Computed properties</h2>
+        <h2>{{ $t("computed.title") }}</h2>
         <Help
-          title="Computed properties"
-          messageHtml="<p>Computed properties are compound variables that dynamically calculate values based on their parameters. Examples would include a <span class='text-primary'>has_quest(string id)</span> property that calculates the boolean value of having a quest by the id.<br><br>Computed properties are calculated from your Unity code: Here, you only define their signature and in Unity, you can register the property with <span class='text-primary'>RegisterComputedProperty(name, handler)</span> in your Shakespeare instance.</p>" />
+          :title="$t('computed.title')"
+          :messageHtml="$t('computed.help')" />
       </div>
       <UButton
         icon="material-symbols:add-box-sharp"
         @click="addComputedPropertyModalOpen = true"
-        >New Computed</UButton
+        >{{ $t("computed.new") }}</UButton
       >
     </div>
 
@@ -178,7 +178,7 @@ function resolveComputedPropertyInCondition(
     <template v-else>
       <div class="flex flex-col items-center justify-center text-muted">
         <UIcon name="mingcute:empty-box-fill" class="w-12 h-12" />
-        <span>No computed properties defined</span>
+        <span>{{ $t("computed.empty") }}</span>
       </div>
     </template>
 

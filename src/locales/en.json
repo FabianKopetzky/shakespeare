@@ -1,0 +1,843 @@
+{
+  "settings": {
+    "title": "Settings",
+    "description": "Manage preferences of this project. Settings are stored per project, except the editor language and the Unity streaming assets path, which are stored on this machine only. Some settings are only available in the native app and will not work on the web!",
+    "reset": "Reset to default",
+    "resetConfirm": {
+      "title": "Reset settings?",
+      "description": "Your project settings are about to be reset to their default. The editor language and the Unity streaming assets path are local settings and will remain unchanged. Are you sure you want to proceed?"
+    },
+    "sections": {
+      "unity": "Unity",
+      "editor": "Editor",
+      "appearance": "Appearance"
+    },
+    "streamingAssetsPath": {
+      "label": "Unity Streaming Assets Path",
+      "helpTitle": "Streaming Assets Path",
+      "help": "<p>Provide the base path to the <span class=\"text-primary\">StreamingAssets</span> folder of your unity project. The folder should be located at the base of the project:<br><br> <code class=\"text-primary\">YourProject/Assets/StreamingAssets</code><br><br> Shakespeare will then infer the correct main and story path from the project structure. Make sure your project is configured correctly.<br><br>This path is a <span class=\"text-primary\">local setting</span>: it is stored on this machine only, not in the project file. Everyone working on the project can set their own path, and changing it does not affect anyone else.</p>"
+    },
+    "compileTextColors": {
+      "label": "Compile text colors",
+      "help": "<p>If checked, <span class=\"text-primary\">Text Color Variables</span> will be compiled and included in the <code class=\"text-primary\">main.json</code> file and therefore accessable over the <span class=\"text-primary\">Shakespeare Core Instance</span>. This enables you to use your color definitons from Shakespeare in other parts of your project as well.</p>"
+    },
+    "editorLanguage": {
+      "label": "Editor language",
+      "help": "<p>The language of the Shakespeare editor itself. This does not affect the languages of your stories.<br><br>This is a <span class=\"text-primary\">local setting</span>: it is stored on this machine only and applies to all your projects.</p>"
+    },
+    "autoSave": {
+      "label": "Auto-save project",
+      "helpTitle": "Auto Save",
+      "help": "<p>If checked, your project will be <span class=\"text-primary\">saved automatically</span> whenever you confirm changes in your project:<br><ul><li>When you create new objects</li><li>When you edit objects</li><li>When you modify story flows</li></ul></p>"
+    },
+    "showAutoSaveMessages": "Show auto-save messages",
+    "showMissingTranslations": "Show missing translations",
+    "storyGraph": {
+      "pattern": "Story graph pattern",
+      "lines": "Lines",
+      "dots": "Dots",
+      "dotSize": "Story graph dot size",
+      "lineGap": "Story graph line gap"
+    }
+  },
+  "messages": {
+    "editorLanguageSaveFailed": "Could not save the editor language: {error}",
+    "streamingAssetsPathSaveFailed": "Could not save the StreamingAssets path: {error}",
+    "projectExported": "Successfully exported & downloaded project {project}",
+    "importNoPath": "Could not import project: No file path given",
+    "projectParseFailed": "Could not parse project data. Please verify your project file",
+    "projectReferenceAddFailed": "The project was opened, but could not be added to the project list: {error}",
+    "chooseDirectory": "Please choose a directory for your project",
+    "directoryMissing": "The directory {directory} does not exist",
+    "projectFileExists": "A file '{file}' already exists at {path}",
+    "projectCreateFailed": "An error occurred creating project {project}",
+    "renameNoProject": "Could not rename project: No project is currently open",
+    "projectRenamed": "Successfully renamed project to '{project}'",
+    "renameFileExists": "Could not rename project: A file '{file}' already exists at {path}",
+    "projectRenameFailed": "An error occurred renaming project '{project}': {error}",
+    "openLocationNoProject": "Could not open project location: No project is currently open",
+    "openLocationMissing": "Could not open project location: The file {path} no longer exists",
+    "openLocationFailed": "An error occurred opening the project location: {error}",
+    "deleteNoProject": "Could not delete project: No project is currently open",
+    "projectRemovedFromEditor": "Project '{project}' was removed from the editor. Previously exported files are not affected",
+    "projectFileDeleted": "Successfully deleted project file {path}",
+    "projectFileDeleteFailed": "An error occurred deleting project file {path}: {error}",
+    "projectRemovedFromList": "Removed {path} from the project list. The file was not deleted",
+    "projectRemoveFromListFailed": "An error occurred removing {path} from the project list: {error}",
+    "openProjectMissing": "Could not open project: The file {path} does not exist anymore",
+    "projectOpened": "Successfully opened project {project}",
+    "projectLoadFailed": "An error occurred loading from {path}: {error}",
+    "saveInvalidPath": "Could not save project: Invalid project path {path}",
+    "projectSaved": "Successfully saved project at {path}",
+    "mainCompiled": "Successfully compiled main file for project '{project}'",
+    "storiesCompiled": "Successfully compiled stories for project '{project}'",
+    "buildProjectInvalidPath": "Error building project: The path {path} is not valid!",
+    "mainBuilt": "Successfully compiled and built main file for {project} to {path}",
+    "buildStoriesInvalidPath": "Error building stories: The path {path} is not valid!",
+    "storiesBuilt": "Successfully compiled stories for project '{project}' to {path}",
+    "projectWriteFailed": "The project file could not be written"
+  },
+  "nodes": {
+    "outputs": {
+      "onFinish": "On Finish",
+      "onTrue": "On True",
+      "onFalse": "On False"
+    },
+    "story": {
+      "label": "Dialogue",
+      "title": "Plays dialogue '{dialogue}'",
+      "empty": "No dialogue selected"
+    },
+    "branch": {
+      "label": "Branch",
+      "title": "{n} choices | {n} choice | {n} choices",
+      "output": "Branch {index}"
+    },
+    "condition": {
+      "label": "Condition",
+      "empty": "No condition assigned"
+    },
+    "random": {
+      "label": "Random",
+      "title": "Selects one of {count} branches at random",
+      "empty": "No random branches assigned"
+    },
+    "operation": {
+      "label": "Operation",
+      "empty": "No operation set"
+    },
+    "event": {
+      "label": "Event",
+      "empty": "No event invokation assigned",
+      "invoke": "Invoke"
+    },
+    "switch": {
+      "label": "Switch",
+      "title": "Selects the matching case ({count} cases)",
+      "empty": "No cases defined",
+      "default": "default"
+    }
+  },
+  "dataTypes": {
+    "integer": "Integer",
+    "string": "String",
+    "boolean": "Boolean"
+  },
+  "fieldModels": {
+    "dialogue": "Dialogue",
+    "dialogueSentence": "Dialogue Sentence",
+    "branch": "Branch",
+    "story": "Story"
+  },
+  "contentErrors": {
+    "invalidColor": "Invalid color value \"{color}\".",
+    "unmatchedClose": "Found a {close} without a matching {open}.",
+    "emptyVariable": "Found an empty variable reference {reference}.",
+    "unknownVariable": "Unknown templating variable \"{variable}\".",
+    "computedNoName": "Found a computed property reference with no name.",
+    "unknownComputed": "Unknown computed property \"{property}\".",
+    "unnamedParam": "Found an unnamed parameter for computed property \"{property}\".",
+    "duplicateParam": "Parameter \"{param}\" is specified more than once for computed property \"{property}\".",
+    "unknownParam": "Unknown parameter \"{param}\" for computed property \"{property}\".",
+    "paramNoValue": "Parameter \"{param}\" for computed property \"{property}\" must have a value.",
+    "paramNotInteger": "Parameter \"{param}\" for computed property \"{property}\" must be a whole number.",
+    "paramNotBoolean": "Parameter \"{param}\" for computed property \"{property}\" must be \"true\" or \"false\".",
+    "missingParam": "Missing parameter \"{param}\" for computed property \"{property}\".",
+    "unclosedTags": "Unclosed tag(s): {tags}.",
+    "danglingReference": "Found an unclosed \"{reference}\" variable or computed property reference."
+  },
+  "common": {
+    "close": "Close",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "edit": "Edit",
+    "add": "Add",
+    "new": "New",
+    "update": "Update",
+    "loading": "Loading..."
+  },
+  "nav": {
+    "home": "Home",
+    "schema": "Schema",
+    "dialogue": "Dialogue",
+    "stories": "Stories",
+    "settings": "Settings",
+    "export": "Export"
+  },
+  "title": {
+    "tagline": "The story editor for Unity.",
+    "newProject": "New Project",
+    "importProject": "Import Project",
+    "openProject": "Open Project",
+    "cards": {
+      "create": {
+        "title": "Create.",
+        "content": "Plan and write interactive stories with an intuitive and easy-to-use story graph.",
+        "back": "Shakespeare offers a visual story graph where you can drag and drop nodes and connect them with lines to create a story flow - simple, intuitive and easy to maintain."
+      },
+      "code": {
+        "title": "Code.",
+        "content": "Include variables, conditions and events in your story and communicate with your Unity code.",
+        "back": "No custom unity code is required for basic functionality, but shakespeare allows you to communicate with your unity project in both directions to enable you to build a fully custom story for your game."
+      },
+      "compile": {
+        "title": "Compile.",
+        "content": "Import your stories to Unity* and bring them to life with just one click.",
+        "back": "Shakespeare generates .json files from your stories. The Shakespeare unity package can now read, parse and process the files. It also comes with premade components handling text rendering, branches and logic execution."
+      }
+    },
+    "openDocumentation": "Open documentation",
+    "getUnityPackage": "Get Unity package",
+    "downloadDesktopApp": "Download desktop app",
+    "footer": "*To use imported Shakespeare files in Unity, the Shakespeare Unity package is required. Refer to the documentation for details. â€¢ v{version} â€¢ Copyright Â© {year} Fabian Kopetzky - all rights reserved"
+  },
+  "menu": {
+    "missingProject": "{project} (missing)",
+    "file": {
+      "title": "File",
+      "newProject": "New Project",
+      "importProject": "Import Project",
+      "openProject": "Open Project",
+      "save": "Save",
+      "quit": "Quit"
+    },
+    "translations": {
+      "title": "Translations",
+      "import": "Import translation map",
+      "export": "Export translation map"
+    },
+    "export": {
+      "title": "Export",
+      "downloadProject": "Download Project",
+      "compileDownload": "Compile & Download",
+      "compileBuild": "Compile & Build",
+      "all": "All",
+      "projectMain": "Project Main",
+      "stories": "Stories"
+    }
+  },
+  "overview": {
+    "meta": "Created: {created} â€¢ Edited: {edited} â€¢ Version {version}",
+    "exitProject": "Exit project",
+    "openLocation": "Open location",
+    "statistics": "Statistics",
+    "stats": {
+      "dialogues": "Dialogues",
+      "stories": "Stories",
+      "nodes": "Nodes",
+      "languages": "Languages",
+      "variables": "Variables",
+      "textColors": "Text Colors",
+      "events": "Events",
+      "computed": "Computed",
+      "extensions": "Extensions"
+    },
+    "projectManagement": "Project Management",
+    "getStarted": "Quickly get started with {project} here:",
+    "editProject": "Edit project",
+    "compileProject": "Compile project",
+    "projectSettings": "Project settings",
+    "deleteProject": "Delete project",
+    "manageLocalProjects": "or manage your local projects:",
+    "projectList": "Project list",
+    "deleteConfirm": {
+      "title": "Delete project",
+      "description": "Are you sure you want to delete the project {project} by {author}? The project file {path} will be removed from your disk and from your project list, but already compiled or downloaded files remain untouched. This cannot be undone."
+    },
+    "exitConfirm": {
+      "title": "Exit project",
+      "description": "Are you sure you want to exit {project}? Changes in your current project will not be saved. Verify that your current project is saved before exiting it.",
+      "confirm": "Exit"
+    },
+    "greetings": {
+      "earlyMorning": {
+        "0": "Already up, {name}?",
+        "1": "Early shift, {name}?"
+      },
+      "morning": {
+        "0": "Good morning, {name}!",
+        "1": "Let's get to work, {name}!"
+      },
+      "afternoon": {
+        "0": "Afternoon, {name}!",
+        "1": "Good day, {name}!"
+      },
+      "evening": {
+        "0": "Good evening, {name}!",
+        "1": "Let's finish for today, {name}!"
+      },
+      "night": {
+        "0": "Good night, {name}!",
+        "1": "Still up, {name}?"
+      }
+    }
+  },
+  "storyElement": {
+    "missingTranslations": "Missing branch translations!",
+    "nodes": "{n} nodes | {n} node | {n} nodes",
+    "deleteConfirm": {
+      "title": "Delete story",
+      "description": "Are you sure you want to delete '{story}'? All connected nodes (excluding dialogues) will be deleted as well. This cannot be undone."
+    }
+  },
+  "dialogueElement": {
+    "missingTranslations": "Missing translations!",
+    "sentences": "{n} sentences | {n} sentence | {n} sentences",
+    "deleteConfirm": {
+      "title": "Delete dialogue",
+      "description": "Are you sure you want to delete '{dialogue}'? This cannot be undone."
+    }
+  },
+  "confirmDialog": {
+    "title": "Are you sure?",
+    "description": "This action cannot be undone."
+  },
+  "projectList": {
+    "title": "Project List",
+    "search": "Search projects...",
+    "noMatches": "No projects match your search",
+    "emptyImportHint": "Already have a project file? Import it to add it to your list.",
+    "import": "Import project",
+    "nativeOnly": "A project list is only available in the native app."
+  },
+  "projectItem": {
+    "open": "Open project",
+    "remove": "Remove from list",
+    "delete": "Delete project file",
+    "current": "Current",
+    "missing": "Path does not exist anymore",
+    "deleteConfirm": {
+      "title": "Delete project file",
+      "description": "Are you sure you want to delete the project {project}? The file {path} will be removed from your disk, but already compiled or downloaded files remain untouched. This cannot be undone."
+    },
+    "removeConfirm": {
+      "title": "Remove from list",
+      "description": "Remove {project} from your project list? The file {path} stays on your disk, and you can import it again at any time.",
+      "confirm": "Remove"
+    },
+    "openConfirm": {
+      "title": "Open project",
+      "description": "Are you sure you want to open {project}? Changes in your current project will not be saved. Verify that your current project is saved before opening a new project.",
+      "confirm": "Open"
+    }
+  },
+  "createProject": {
+    "createTitle": "Create new project",
+    "updateTitle": "Update project",
+    "projectTitle": "Project title",
+    "projectAuthor": "Project author",
+    "directory": "Directory",
+    "noDirectory": "No directory selected",
+    "streamingAssetsWarning": "Don't save your project inside a <i>StreamingAssets</i> folder: everything in there ships with your game, and compiling clears the JSON files in its Shakespeare folder.",
+    "createButton": "Create project",
+    "updateButton": "Update project",
+    "created": "Successfully created project {project}",
+    "errors": {
+      "titleEmpty": "Project title cannot be empty",
+      "titleTooLong": "Project title is too long (max. {max} characters)",
+      "titleInvalid": "Only alphanumeric values and '_' are allowed for the project title",
+      "titleReserved": "'{title}' is a reserved name and cannot be used",
+      "authorEmpty": "Project author cannot be empty",
+      "authorTooLong": "Project author is too long (max. {max} characters)"
+    },
+    "updateConfirm": {
+      "title": "Confirm update",
+      "description": "Are you sure you want to update the project {oldTitle} by {oldAuthor} to {title} by {author}? Verify your unity implementation and recompile the project.",
+      "descriptionNative": "Are you sure you want to update the project {oldTitle} by {oldAuthor} to {title} by {author}? The local files on your machine will also be renamed to reflect the new name. Verify your unity implementation and recompile the project.",
+      "confirm": "Update"
+    }
+  },
+  "importProject": {
+    "title": "Import project",
+    "noFile": "No file selected",
+    "dropLabel": "Drop your project file here",
+    "dropDescription": "Your project file is a JSON file containing an entire project.",
+    "confirm": "Import",
+    "fileFilter": "Project file",
+    "imported": "Successfully imported project {project}",
+    "errors": {
+      "empty": "Empty project file. Please try again with a valid file",
+      "importFailed": "An error occurred importing your project",
+      "readFailed": "An error occurred reading your project file"
+    }
+  },
+  "textColors": {
+    "title": "Text Colors",
+    "help": "<p>Text color variables are used to define colors that can color text within dialogues. You can use them to highlight special words within your text, such as <span class=\"text-primary\">danger, hints</span> or <span class=\"text-primary\">quest-relevant info</span>. Changing the color of the variable will also update all texts this variable was used for.<br><br>When compiling the stories, the actual color value will be baked into the text. If you want to reference the defined color variables in Unity, you can enable the setting <span class=\"text-primary\">\"Compile color variables\"</span> in the settings to compile the defined text colors into the main file of the project.</p>",
+    "new": "New Color",
+    "empty": "No text colors defined",
+    "addTitle": "Add text color",
+    "editTitle": "Edit text color",
+    "name": "Color Name",
+    "nameHelp": "Unique identifier of the color.",
+    "errors": {
+      "nameEmpty": "Color name cannot be empty!",
+      "nameTooLong": "Variable name cannot be larger than {max} characters",
+      "nameInvalid": "Color name can only contain letters and numbers, and must start with a letter!",
+      "hexEmpty": "Hex value cannot be empty!",
+      "hexInvalid": "Hex value must be a valid hex color, e.g. #A1B2C3 or #FFF!",
+      "duplicate": "A text color with this name already exists!"
+    },
+    "deleteConfirm": {
+      "title": "Delete text color",
+      "description": "Are you sure you want to delete '{color}'? All references of this color will be replaced by the hex value. This cannot be undone."
+    }
+  },
+  "storyVariables": {
+    "title": "Story Variables",
+    "help": "<p>Story variables hold the state of your project and stories globally. They are used for <span class=\"text-primary\">templating</span> in your dialogue sentences and are responsible for <span class=\"text-primary\">logic</span> in your stories.<span class=\"text-primary\">Branches, Conditions</span> and <span class=\"text-primary\">story nodes</span> use story variables to execute logic.<br><br>Story variables can be mutated in the Shakespeare editor using <span class=\"text-primary\">Operation nodes</span>.<br><br>Story variables can also be read and mutated inside of Unity. Use the <span class=\"text-primary\">GetVariable&lt;T&gt;</span> and <span class=\"text-primary\">SetVariable&lt;T&gt;</span> methods of your <span class=\"text-primary\">ShakespeareCore</span> instance to access variables at runtime.</p>",
+    "new": "New Variable",
+    "empty": "No story variables defined",
+    "addTitle": "Add story variable",
+    "editTitle": "Edit story variable",
+    "name": "Variable name",
+    "nameHelp": "Unique identifier of the variable.",
+    "type": "Data type",
+    "typeHelp": "The kind of value this variable holds.",
+    "default": "Default value",
+    "defaultHelp": "Initial value assigned when the story starts.",
+    "defaultSuffix": "(default)",
+    "errors": {
+      "nameEmpty": "Variable name cannot be empty",
+      "nameTooLong": "Variable name cannot be larger than {max} characters",
+      "nameInvalid": "Only alphanumeric values and '_' are allowed in a variable name",
+      "noType": "No data type selected",
+      "defaultNotNumber": "Default value must be a valid number",
+      "duplicate": "A variable with this name already exists!",
+      "duplicateComputed": "A computed property with this name already exists!"
+    },
+    "deleteConfirm": {
+      "title": "Delete story variable",
+      "description": "Are you sure you want to delete '{variable}'? All references of the variables will be replaced by their default value. This cannot be undone."
+    }
+  },
+  "events": {
+    "title": "Events",
+    "help": "<p>Events can be used to <span class='text-primary'>execute your own logic in your C# code</span>. You can define an event signature here in Shakespeare and <span class='text-primary'>invoke events from event nodes</span> in your stories. In Unity, you can subscribe to events via their name and attach your own listeners to execute custom logic, such as <span class='text-primary'>starting quests, adding items or opening menus</span>.</p>",
+    "new": "New Event",
+    "empty": "No events defined",
+    "addTitle": "Add event",
+    "editTitle": "Edit event",
+    "name": "Event name",
+    "nameHelp": "Unique identifier of the event.",
+    "errors": {
+      "nameEmpty": "Event name cannot be empty",
+      "nameTooLong": "Event name cannot be larger than {max} characters",
+      "nameInvalid": "Only alphanumeric values and '_' are allowed in an event name",
+      "duplicate": "An event with this name already exists!"
+    },
+    "createConfirm": {
+      "title": "Create event?",
+      "description": "Are you sure you want to create '{event}' with the configured signature? You cannot edit an event schema afterwards.",
+      "confirm": "Create"
+    },
+    "deleteConfirm": {
+      "title": "Delete event",
+      "description": "Are you sure you want to delete '{event}'? All references in event nodes will be reset. This cannot be undone."
+    }
+  },
+  "params": {
+    "title": "Parameters",
+    "add": "Add parameter",
+    "name": "Name",
+    "namePlaceholder": "Parameter name",
+    "type": "Type",
+    "count": "Parameters ({count})",
+    "none": "No parameters",
+    "errors": {
+      "nameEmpty": "Parameter name cannot be empty",
+      "nameInvalid": "Only alphanumeric values and '_' are allowed in a parameter name",
+      "nameTooLong": "A parameter name cannot be larger than {max} characters",
+      "noType": "No data type selected for parameter '{param}'",
+      "notUnique": "Parameter names must be unique"
+    }
+  },
+  "computed": {
+    "title": "Computed properties",
+    "help": "<p>Computed properties are compound variables that dynamically calculate values based on their parameters. Examples would include a <span class='text-primary'>has_quest(string id)</span> property that calculates the boolean value of having a quest by the id.<br><br>Computed properties are calculated from your Unity code: Here, you only define their signature and in Unity, you can register the property with <span class='text-primary'>RegisterComputedProperty(name, handler)</span> in your Shakespeare instance.</p>",
+    "new": "New Computed",
+    "empty": "No computed properties defined",
+    "addTitle": "Add computed property",
+    "editTitle": "Edit computed property",
+    "name": "Computed property name",
+    "nameHelp": "Unique identifier of the computed property.",
+    "returnType": "Return type",
+    "errors": {
+      "nameEmpty": "Computed property name cannot be empty",
+      "nameTooLong": "Computed property name cannot be larger than {max} characters",
+      "nameInvalid": "Only alphanumeric values and '_' are allowed in a computed property name",
+      "duplicate": "A computed property with this name already exists!",
+      "duplicateVariable": "A story variable with this name already exists!",
+      "noReturnType": "No return type selected for computed property"
+    },
+    "createConfirm": {
+      "title": "Create computed property?",
+      "description": "Are you sure you want to create '{property}' with the configured signature? You cannot edit a computed property schema afterwards.",
+      "confirm": "Create"
+    },
+    "deleteConfirm": {
+      "title": "Delete computed property",
+      "description": "Are you sure you want to delete '{property}'? All references in conditions will be reset to the types default value and all text references will be replaced with '[unknown property]'. This cannot be undone."
+    },
+    "args": {
+      "title": "Configure {property}",
+      "titleFallback": "Configure property",
+      "noParams": "This property takes no parameters.",
+      "literal": "Literal",
+      "variable": "Variable",
+      "selectVariable": "Select a variable",
+      "noVariables": "No variables of type \"{type}\" available",
+      "errors": {
+        "notNumber": "Parameter \"{param}\" must be a valid number",
+        "noVariable": "No variable selected for parameter \"{param}\""
+      }
+    }
+  },
+  "extensions": {
+    "title": "Model Extensions",
+    "help": "<p>Custom fields allow you to extend the data models of <span class=text-primary>Stories, Dialogues, Dialogue Sentences</span> and <span class=text-primary>Branches</span>. To extend a model, add a field targeting the desired model and define its data type. In the editor, these fields will now show up for you to edit.<br><br>Custom fields can be used to add your own data, such as <span class=text-primary>character names</span> to dialogues, <span class=text-primary>types</span> to branches or even <span class=text-primary>audio file names</span> to dialogue sentences to add a voice over in your app.<br><br>In Unity, you can access custom fields using <code class=text-primary>CustomFields.GetField(fieldName)</code> on the model to directly resolve the value of that field. These can be used as direct values, point to objects in a game database or in any way you like.</p>",
+    "new": "New Field",
+    "empty": "No model extensions defined",
+    "groups": {
+      "dialogue": "Dialogue Extensions",
+      "dialogueSentence": "Dialogue Sentence Extensions",
+      "story": "Story Extensions",
+      "branch": "Branch Extensions"
+    },
+    "addTitle": "Add custom field",
+    "editTitle": "Edit custom field",
+    "model": "Target model",
+    "modelHelp": "The data model this field will extend.",
+    "key": "Field key",
+    "keyHelp": "Unique identifier of the custom field",
+    "label": "Field label",
+    "labelHelp": "How the field is labelled in the editor",
+    "type": "Data type",
+    "typeHelp": "The data type of the field",
+    "default": "Default value",
+    "defaultHelp": "Initial value assigned to the field",
+    "extends": "Extends {model}",
+    "errors": {
+      "nameEmpty": "Field name cannot be empty",
+      "nameTooLong": "Field name cannot be longer than {max} characters",
+      "nameInvalid": "Only alphanumeric values and '_' are allowed in a field name",
+      "labelEmpty": "Field label cannot be empty",
+      "labelTooLong": "Field label cannot be longer than {max} characters",
+      "noModel": "No target model selected",
+      "duplicate": "A custom field with this name already exists!"
+    },
+    "deleteConfirm": {
+      "title": "Delete custom field",
+      "description": "Are you sure you want to delete '{field}'? All instances of this field will be deleted. This cannot be undone."
+    }
+  },
+  "languages": {
+    "title": "Languages",
+    "help": "<p>Languages allow you to add translations for your stories, dialogues and branches. The default language always holds the ID \"<span class=text-primary>default</span>\" and its display can be changed to resemble the default language of the project.<br><br>Adding another language will enable translations in the respective editors. You can edit them directly with a reference language or use the <span class=text-primary>Translation Service</span> to export translations to <span class=text-primary>.csv files</span> and reimport them once you are done translating.<br><br>In Unity, all translations of a story are saved separately, so Shakespeare can only load the set language of your application at runtime.</p>",
+    "new": "New Language",
+    "default": "Default language",
+    "translations": "Translations",
+    "addTitle": "Add language",
+    "editTitle": "Edit language",
+    "code": "Language Code",
+    "codeHelp": "Unique identifier of the language.",
+    "display": "Display",
+    "displayHelp": "How the language is displayed.",
+    "icon": "Icon",
+    "errors": {
+      "codeEmpty": "Language code cannot be empty!",
+      "codeTooLong": "Language code cannot be larger than {max} characters",
+      "codeInvalid": "Only alphanumeric values and '_' are allowed for the language code",
+      "displayEmpty": "Language display cannot be empty!",
+      "displayTooLong": "Language display cannot be larger than {max} characters",
+      "duplicate": "A language with this code already exists!"
+    },
+    "deleteConfirm": {
+      "title": "Delete language",
+      "description": "Are you sure you want to delete '{language}' ({code})? This cannot be undone."
+    }
+  },
+  "translationMap": {
+    "exportTitle": "Export translation map",
+    "importTitle": "Import translation map",
+    "placeholder": "Placeholder",
+    "exportPlaceholderHelp": "The placeholder that will be used for empty values",
+    "importPlaceholderHelp": "Entries with this value will not be imported.",
+    "separator": "Separator",
+    "semicolon": "Semicolon",
+    "comma": "Comma",
+    "includedTranslations": "Included translations",
+    "download": "Download",
+    "dropLabel": "Drop your translation map here",
+    "dropDescription": "A translation map is a .csv file containing all translations of your project.",
+    "exported": "Successfully exported translation map for project {project}",
+    "imported": "Successfully imported translation map for {project}",
+    "errors": {
+      "empty": "Empty translation map. Please try again with a valid file",
+      "readFailed": "An error occurred reading your translation map"
+    }
+  },
+  "conditionInput": {
+    "title": "Edit condition",
+    "newVariable": "New variable",
+    "newComputed": "New computed property",
+    "constrainType": "Constrain type",
+    "left": "Left",
+    "operator": "Operator",
+    "right": "Right",
+    "value": "Value",
+    "addClause": "Add clause",
+    "reset": "Reset condition",
+    "errors": {
+      "variableMissing": "Every variable operand must have a variable selected!",
+      "computedMissing": "Every computed property operand must have a property selected!",
+      "literalMissing": "Every literal operand must have a value!",
+      "literalNotNumber": "Numeric literal values must be valid numbers!"
+    }
+  },
+  "computedArgs": {
+    "errors": {
+      "missingProperty": "Selected computed property no longer exists",
+      "notConfigured": "Parameter \"{param}\" of \"{property}\" is not configured",
+      "noValue": "Parameter \"{param}\" of \"{property}\" must have a value",
+      "notNumber": "Parameter \"{param}\" of \"{property}\" must be a valid number",
+      "noVariable": "No variable selected for parameter \"{param}\" of \"{property}\""
+    }
+  },
+  "nodeEditor": {
+    "properties": "Properties",
+    "id": "ID",
+    "description": "Description (internal)",
+    "titles": {
+      "create": "Create new node",
+      "read": "Node {id}",
+      "update": "Update {id}"
+    },
+    "errors": {
+      "idInvalid": "Only alphanumeric values and '_' are allowed for a node key!",
+      "idTooLong": "Node key cannot be larger than {max} characters",
+      "nodeMissing": "An error occurred: Node \"{id}\" does not exist (anymore)"
+    }
+  },
+  "dialogueEditor": {
+    "sentences": "Sentences ({count})",
+    "edit": "Edit",
+    "preview": "Preview",
+    "language": "Language",
+    "referenceLanguage": "Reference language",
+    "addSentence": "Add sentence",
+    "errors": {
+      "missingDefault": "Sentence {index} is missing content for the default language.",
+      "sentenceError": "Sentence {index} ({code}): {error}",
+      "idEmpty": "The ID of a dialogue node cannot be null!",
+      "duplicate": "A dialogue node with the ID \"{id}\" already exists!",
+      "noSentences": "Add at least one sentence before saving.",
+      "moreIssues": "{first} (+{n} more issue) | {first} (+{n} more issues)"
+    },
+    "noContent": "No content for this language yet..."
+  },
+  "slideover": {
+    "discardConfirm": {
+      "title": "Discard changes?",
+      "description": "Are you sure that you want to discard all changes made to this item?",
+      "confirm": "Discard changes",
+      "cancel": "Back to editing"
+    }
+  },
+  "richEditor": {
+    "wrap": "Wrap selection in {tag}",
+    "applySwatch": "Apply {color}",
+    "applyColor": "Apply color",
+    "moreWarnings": "(+{n} more)",
+    "placeholder": "Type your text here, type {variable} to enter variables and type {computed} to type computed properties",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove",
+    "errors": {
+      "noSelection": "Select some text first.",
+      "unknownColor": "Text color {color} does not exist.",
+      "invalidColor": "Invalid color value."
+    }
+  },
+  "storyEditor": {
+    "titles": {
+      "create": "Create new story",
+      "read": "Story {id}"
+    },
+    "errors": {
+      "idEmpty": "The ID of a story cannot be null!",
+      "idTooLong": "Story key cannot be larger than {max} characters",
+      "idInvalid": "Only alphanumeric values and '_' are allowed for the story key!",
+      "duplicate": "A story with the ID \"{id}\" already exists!"
+    }
+  },
+  "storyGraph": {
+    "title": "Story Graph",
+    "help": "<p>The story graph is used to draft and create interactive stories.<br><br><span class='text-primary font-semibold'>Nodes</span><br>Create nodes using the toolbar or right click in the editor. Configure the node to your liking by clicking on it (play a dialogue, execute logic...). Drag connections from the output pins to the desired next node. Right click a node to set it as the graph's starting point or to delete it.<br><br><span class='font-semibold text-primary'>Connections</span><br>A connection is a line from a node output to a node input. Simply drag from a pin to create a connection. To delete a connection, click on it to select it and press the <span class=text-toned>delete</span> key on your keyboard, or delete the node the connection leads to.</p>",
+    "insertNode": "Insert {type} node",
+    "createNode": "Create {type} node",
+    "setEntry": "Set as entry point",
+    "deleteNode": "Delete node",
+    "errors": {
+      "noMatchingPin": "This node has no matching output pin for that connection.",
+      "createFailed": "Could not create node: {error}"
+    }
+  },
+  "branchEditor": {
+    "title": "Edit branch node",
+    "branches": "Branches ({count})",
+    "editingLanguage": "Editing language",
+    "condition": "Condition",
+    "alwaysShown": "This branch is always shown",
+    "editCondition": "Edit condition",
+    "addCondition": "Add condition",
+    "addBranch": "Add branch",
+    "errors": {
+      "missingDefault": "Branch {index} is missing content for the default language.",
+      "branchError": "Branch {index} ({code}): {error}",
+      "noBranches": "Add at least one branch before saving."
+    }
+  },
+  "conditionEditor": {
+    "title": "Edit condition node",
+    "current": "Current condition",
+    "empty": "No condition assigned. Node will always execute 'false'"
+  },
+  "storyNodeEditor": {
+    "title": "Edit dialogue node",
+    "dialogue": "Dialogue",
+    "dialogueHelp": "The dialogue that will be played by this node",
+    "selectDialogue": "Select dialogue to play",
+    "noDescription": "No description provided"
+  },
+  "eventEditor": {
+    "title": "Edit event node",
+    "event": "Event",
+    "eventHelp": "The event that will be invoked by this node.",
+    "selectEvent": "Select an event",
+    "paramCount": "{n} parameters | {n} parameter | {n} parameters",
+    "errors": {
+      "noEvent": "No event selected"
+    }
+  },
+  "operationEditor": {
+    "title": "Edit operation node",
+    "variable": "Variable to modify",
+    "selectVariable": "Select variable",
+    "action": "Action",
+    "operation": "Operation",
+    "literalValue": "Literal value",
+    "actions": {
+      "set": "Set to",
+      "add": "Add",
+      "subtract": "Subtract"
+    },
+    "targets": {
+      "add": "Amount to add",
+      "subtract": "Amount to subtract",
+      "set": "New value"
+    },
+    "errors": {
+      "noVariable": "Select a variable to modify!",
+      "variableMissing": "The selected variable no longer exists!",
+      "integerOnly": "Add/subtract can only be used on Integer variables!",
+      "noTargetVariable": "Select a variable to use as the value!",
+      "noValue": "Enter a value for this operation!",
+      "notNumber": "The value must be a valid number!"
+    }
+  },
+  "randomEditor": {
+    "title": "Edit random node",
+    "branches": "Branches",
+    "empty": "No branches yet. Add one to get started.",
+    "weight": "Weight",
+    "errors": {
+      "minOneBranch": "A random node is required to have at least one branch!",
+      "noBranches": "Cannot save node without any branches. Please add a branch to continue.",
+      "zeroWeight": "Total weight of 0 is not allowed. Please make sure to add the desired weight to branches!"
+    }
+  },
+  "switchEditor": {
+    "title": "Edit switch node",
+    "switchOn": "Switch on",
+    "selectTarget": "Select a variable or property",
+    "arguments": "Arguments: {args}",
+    "cases": "Cases",
+    "case": "Case {index}",
+    "duplicateValue": "Another case already uses this value.",
+    "addCase": "Add case",
+    "errors": {
+      "deleteDefault": "You cannot delete the default branch of a switch node!",
+      "noTarget": "Select a variable or computed property to switch on.",
+      "noCases": "Cannot save node without any cases. Please add a case to continue.",
+      "noValue": "Every case must have a value!",
+      "notInteger": "Numeric case values must be whole numbers!",
+      "duplicates": "Each case needs a unique value. Fix the duplicates to save."
+    }
+  },
+  "dialoguesPage": {
+    "title": "Dialogues",
+    "description": "Write dialogues and reference them in any story you want!",
+    "new": "New Dialogue",
+    "search": "Search dialogues...",
+    "noMatches": "No dialogues match your search",
+    "empty": "No dialogues in the project",
+    "first": "First dialogue"
+  },
+  "storiesPage": {
+    "title": "Stories",
+    "description": "Organize your dialogues and create flows to let your stories come to life!",
+    "new": "New Story",
+    "search": "Search stories...",
+    "noMatches": "No stories match your search",
+    "empty": "No stories in the project",
+    "first": "First story"
+  },
+  "schemaPage": {
+    "title": "Schema",
+    "description": "Define variables & events, add languages and extend the data models with your own custom fields.",
+    "tabs": {
+      "languages": "Languages",
+      "variables": "Variables",
+      "events": "Events & Properties",
+      "model": "Model Extensions"
+    }
+  },
+  "storyBoard": {
+    "notFound": "A story with the id {id} does not exist!"
+  },
+  "exportPage": {
+    "title": "Export",
+    "description": "Save, download and compile your project for Unity. Also bulk import translations with .csv files!",
+    "downloadsFolder": "Downloads",
+    "project": {
+      "title": "Project",
+      "download": "Download the project file to the {folder} folder of your device.",
+      "info": "The project file is a single .json file containing your entire project. You can backup this file to create a backup of your project or share it with team members.",
+      "location": "The project file also sits at {path} on your machine. Shakespeare loads it from there.",
+      "downloadButton": "Download project file",
+      "openLocation": "Open project location"
+    },
+    "compile": {
+      "title": "Compile",
+      "intro": "Compiling your project means splitting your stories and translations into multiple .json files and structuring them so that the {package} can load and process them.",
+      "package": "Shakespeare Unity Package",
+      "info": "Compiling creates a project main file called {file} and a file for every story for every translation. This allows Unity to only load data that is actually required into memory. Do not rename the generated files!",
+      "download": "Compile and download the files to the {folder} folder.",
+      "downloadAll": "Compile & download all",
+      "onlyMain": "Only project main",
+      "onlyStories": "Only stories",
+      "build": "Compile and build the files directly into your Unity project. Configure the {setting} in the project settings.",
+      "buildAll": "Compile & build all"
+    },
+    "translations": {
+      "title": "Translations",
+      "intro": "Export all translations into a single .csv file and edit them all at once, give them to a translator or automatically translate them. Import a translation file to automatically translate your project.",
+      "export": "Export translations",
+      "import": "Import translations",
+      "empty": "No translations in your project. You need at least one additional language in your project to use the translation service."
+    }
+  }
+}

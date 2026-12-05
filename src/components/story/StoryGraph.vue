@@ -89,6 +89,9 @@ import type { AnyStoryNode, Story } from "../../types/schema";
 import { storeToRefs } from "pinia";
 import { useContentStore } from "../../stores/content.ts";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const props = defineProps<{ story: Story }>();
 const emit = defineEmits<{
@@ -168,7 +171,7 @@ function onEdgesChange(changes: EdgeChange[]) {
 
 function onConnect(connection: Connection) {
   if (!connection.sourceHandle) {
-    displayError("This node has no matching output pin for that connection.");
+    displayError(t("storyGraph.errors.noMatchingPin"));
     return;
   }
 
@@ -296,7 +299,7 @@ function onConnectEnd(event?: MouseEvent | TouchEvent) {
 
 const paneMenuItems = computed<ContextMenuItem[]>(() =>
   availableNodeTypes.map((def) => ({
-    label: `Create ${def.label} node`,
+    label: t("storyGraph.createNode", { type: def.label }),
     icon: def.icon,
     onSelect: () => {
       const { x, y } = screenToFlowCoordinate(lastPanePos.value);
@@ -309,7 +312,9 @@ const paneMenuItems = computed<ContextMenuItem[]>(() =>
           graph.connect(source.nodeId, source.handleId, newNode.id);
         }
       } catch (err) {
-        displayError(`Could not create node: ${(err as Error).message}`);
+        displayError(
+          t("storyGraph.errors.createFailed", { error: (err as Error).message }),
+        );
       }
     },
   })),
