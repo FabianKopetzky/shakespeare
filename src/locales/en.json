@@ -191,7 +191,7 @@
     "openDocumentation": "Open documentation",
     "getUnityPackage": "Get Unity package",
     "downloadDesktopApp": "Download desktop app",
-    "footer": "*To use imported Shakespeare files in Unity, the Shakespeare Unity package is required. Refer to the documentation for details. â€¢ v{version} â€¢ Copyright Â© {year} Fabian Kopetzky - all rights reserved"
+    "footer": "*To use imported Shakespeare files in Unity, the Shakespeare Unity package is required. Refer to the documentation for details. • v{version} • Copyright © {year} Fabian Kopetzky - all rights reserved"
   },
   "menu": {
     "missingProject": "{project} (missing)",
@@ -219,7 +219,7 @@
     }
   },
   "overview": {
-    "meta": "Created: {created} â€¢ Edited: {edited} â€¢ Version {version}",
+    "meta": "Created: {created} • Edited: {edited} • Version {version}",
     "exitProject": "Exit project",
     "openLocation": "Open location",
     "statistics": "Statistics",
@@ -330,7 +330,7 @@
     "projectAuthor": "Project author",
     "directory": "Directory",
     "noDirectory": "No directory selected",
-    "streamingAssetsWarning": "Don't save your project inside a <i>StreamingAssets</i> folder: everything in there ships with your game, and compiling clears the JSON files in its Shakespeare folder.",
+    "streamingAssetsWarning": "Don't save your project inside a StreamingAssets folder: everything in there ships with your game, and compiling clears the JSON files in its Shakespeare folder.",
     "createButton": "Create project",
     "updateButton": "Update project",
     "created": "Successfully created project {project}",

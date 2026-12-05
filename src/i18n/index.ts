@@ -1,10 +1,12 @@
 import { createI18n } from "vue-i18n";
 import en from "../locales/en.json";
+import de from "../locales/de.json";
 
 export const DEFAULT_EDITOR_LANGUAGE = "en";
 
 const messages = {
-    en
+    en,
+    de
 };
 
 export type EditorMessages = typeof en;

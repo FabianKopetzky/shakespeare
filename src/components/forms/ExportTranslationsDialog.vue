@@ -76,7 +76,7 @@ const translationsSelectedForExport = computed<string[]>(() => Object.keys(selec
               v-model="selectedTranslations[lang.code]"
               size="xl">
               <template #label>
-                <div class="flex flex-row gap-2 items-center justify-start">
+                <div class="flex flex-row gap-2 text-nowrap items-center justify-start">
                   <UIcon :name="lang.icon" />
                   <span>{{ lang.display }}</span>
                   <span class="text-dimmed text-sm">({{ lang.code }})</span>

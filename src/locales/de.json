@@ -1,0 +1,843 @@
+{
+  "settings": {
+    "title": "Einstellungen",
+    "description": "Verwalte Einstellungen von diesem Projekt. Einstellungen sind im Projekt gespeichert, außer der Streaming Assets Pfad und die Editor-Sprache. Einige Einstellungen funktionieren nur in der nativen App und nicht im Web!",
+    "reset": "Standard wiederherstellen",
+    "resetConfirm": {
+      "title": "Einstellungen zurücksetzen?",
+      "description": "Deine Einstellungen werden auf ihre Standardwerte zurückgesetzt. Die Editor-Sprache und der Unity Streaming Assets Pfad bleiben unverändert. Möchtest du fortfahren?"
+    },
+    "sections": {
+      "unity": "Unity",
+      "editor": "Editor",
+      "appearance": "Darstellung"
+    },
+    "streamingAssetsPath": {
+      "label": "Unity Streaming Assets Pfad",
+      "helpTitle": "Streaming Assets Pfad",
+      "help": "<p>Gib den Basispfad für den <span class=\"text-primary\">StreamingAssets</span> Ordner deines Unity Projektes ein. Der Ordner sollte im Basis-Verzeichnis deines Unity Projektes liegen:<br><br> <code class=\"text-primary\">DeinProjekt/Assets/StreamingAssets</code><br><br> Shakespeare wird dann den richtigen Pfad daraus generieren, wenn dein Unity Projekt richtig konfiguriert ist.<br><br>Der Pfad ist eine <span class=\"text-primary\">lokale Einstellung</span>: Sie liegt nur auf deinem Gerät und beeinflusst nicht andere Benutzer, die dieses Projekt verwenden.</p>"
+    },
+    "compileTextColors": {
+      "label": "Textfarben kompilieren",
+      "help": "<p>Wenn aktiv, werden <span class=\"text-primary\">Textfarben</span> kompiliert und in die <code class=\"text-primary\">main.json</code> aufgenommen. Damit sind sie über die <span class=\"text-primary\">Shakespeare Core Instanz</span> erreichbar und du kannst deine Farben aus Shakespeare auch an anderen Stellen deines Projekts nutzen.</p>"
+    },
+    "editorLanguage": {
+      "label": "Editor Sprache",
+      "help": "<p>Die Sprache des Shakespeare-Editors selbst. Die Sprachen deiner Stories sind davon nicht betroffen.<br><br>Das ist eine <span class=\"text-primary\">lokale Einstellung</span>: Sie liegt nur auf diesem Gerät und gilt für alle deine Projekte.</p>"
+    },
+    "autoSave": {
+      "label": "Automatisches Speichern",
+      "helpTitle": "Automatisch speichern",
+      "help": "<p>Wenn aktiv, wird dein Projekt <span class=\"text-primary\">automatisch gespeichert</span>, sobald du Änderungen bestätigst:<br><ul><li>Beim Erstellen von Objekten</li><li>Beim Bearbeiten von Objekten</li><li>Beim Ändern von Story-Abläufen</li></ul></p>"
+    },
+    "showAutoSaveMessages": "Auto-Speichern Bestätigungen anzeigen",
+    "showMissingTranslations": "Fehlende Übersetzungen markieren",
+    "storyGraph": {
+      "pattern": "Story-Graph Muster",
+      "lines": "Linien",
+      "dots": "Punkte",
+      "dotSize": "Story-Graph Punktgröße",
+      "lineGap": "Story-Graph Linienabstand"
+    }
+  },
+  "messages": {
+    "editorLanguageSaveFailed": "Editor Sprache konnte nicht gespeichert werden: {error}",
+    "streamingAssetsPathSaveFailed": "Streaming Assets Pfad konnte nicht gespeichert werden: {error}",
+    "projectExported": "Projekt erfolgreich exportiert und heruntergeladen: {project}",
+    "importNoPath": "Projekt-Import fehlgeschlagen: Kein Dateipfad",
+    "projectParseFailed": "Fehler beim Parsen der Projektdatei. Bitte überprüfe deine Datei.",
+    "projectReferenceAddFailed": "Projekt wurde geöffnet, konnte aber nicht der Liste hinzugefügt werden: {error}",
+    "chooseDirectory": "Bitte wähle einen Speicherort für dein Projekt",
+    "directoryMissing": "Verzeichnis {directory} existiert nicht",
+    "projectFileExists": "Die Datei '{file}' existiert bereits in {path}",
+    "projectCreateFailed": "Beim Erstellen ist ein Fehler aufgetreten: {project}",
+    "renameNoProject": "Konnte Projekt nicht umbenennen: Kein Projekt geöffnet",
+    "projectRenamed": "Projekt erfolgreich in '{project}' umbenannt.",
+    "renameFileExists": "Projekt '{file}' existiert bereits in {path}",
+    "projectRenameFailed": "Beim Umbenennen von '{project}' ist ein Fehler aufgetreten: {error}",
+    "openLocationNoProject": "Speicherort kann nicht geöffnet werden: Kein Projekt geöffnet",
+    "openLocationMissing": "Speicherort kann nicht geöffnet werden: Die Datei {path} existiert nicht mehr",
+    "openLocationFailed": "Fehler beim Öffnen des Speicherorts: {error}",
+    "deleteNoProject": "Projekt kann nicht gelöscht werden: Kein Projekt geöffnet",
+    "projectRemovedFromEditor": "Projekt '{project}' wurde aus dem Editor entfernt. Bereits exportierte Dateien bleiben erhalten",
+    "projectFileDeleted": "Projektdatei {path} gelöscht",
+    "projectFileDeleteFailed": "Fehler beim Löschen von {path}: {error}",
+    "projectRemovedFromList": "{path} wurde aus der Projektliste entfernt. Die Datei bleibt erhalten",
+    "projectRemoveFromListFailed": "Fehler beim Entfernen von {path} aus der Projektliste: {error}",
+    "openProjectMissing": "Projekt kann nicht geöffnet werden: Die Datei {path} existiert nicht mehr",
+    "projectOpened": "Projekt {project} geöffnet",
+    "projectLoadFailed": "Fehler beim Laden von {path}: {error}",
+    "saveInvalidPath": "Speichern fehlgeschlagen: Ungültiger Projektpfad {path}",
+    "projectSaved": "Projekt gespeichert unter {path}",
+    "mainCompiled": "Hauptdatei für '{project}' kompiliert",
+    "storiesCompiled": "Stories für '{project}' kompiliert",
+    "buildProjectInvalidPath": "Build fehlgeschlagen: Ungültiger Pfad {path}",
+    "mainBuilt": "Hauptdatei für {project} kompiliert und nach {path} gebaut",
+    "buildStoriesInvalidPath": "Build der Stories fehlgeschlagen: Ungültiger Pfad {path}",
+    "storiesBuilt": "Stories für '{project}' nach {path} kompiliert",
+    "projectWriteFailed": "Fehler beim Schreiben der Projektdatei"
+  },
+  "nodes": {
+    "outputs": {
+      "onFinish": "Weiter",
+      "onTrue": "Wenn ja",
+      "onFalse": "Wenn nein"
+    },
+    "story": {
+      "label": "Dialog",
+      "title": "Spielt Dialog '{dialogue}'",
+      "empty": "Kein Dialog ausgewählt"
+    },
+    "branch": {
+      "label": "Pfad",
+      "title": "{n} Pfade | {n} Pfad | {n} Pfade",
+      "output": "Pfad {index}"
+    },
+    "condition": {
+      "label": "Bedingung",
+      "empty": "Keine Bedingung"
+    },
+    "random": {
+      "label": "Zufall",
+      "title": "Wählt einen von {count} Pfaden zufällig",
+      "empty": "Keine zufälligen Pfade erstellt"
+    },
+    "operation": {
+      "label": "Operation",
+      "empty": "Keine Operation angegeben"
+    },
+    "event": {
+      "label": "Event",
+      "empty": "Kein Event-Aufruf zugewiesen",
+      "invoke": "Aufruf:"
+    },
+    "switch": {
+      "label": "Switch",
+      "title": "Wählt den passenden Case: ({count} Cases)",
+      "empty": "Keine Cases definiert",
+      "default": "Standard"
+    }
+  },
+  "dataTypes": {
+    "integer": "Zahl",
+    "string": "Text",
+    "boolean": "Ja/Nein"
+  },
+  "fieldModels": {
+    "dialogue": "Dialog",
+    "dialogueSentence": "Satz",
+    "branch": "Pfad",
+    "story": "Story"
+  },
+  "contentErrors": {
+    "invalidColor": "Ungültiger Farbwert \"{color}\".",
+    "unmatchedClose": "{close} ohne passendes {open} gefunden.",
+    "emptyVariable": "Leerer Variablen-Verweis {reference} gefunden.",
+    "unknownVariable": "Unbekannte Variable \"{variable}\".",
+    "computedNoName": "Verweis auf einen berechneten Wert ohne Namen gefunden.",
+    "unknownComputed": "Unbekannter berechneter Wert \"{property}\".",
+    "unnamedParam": "Parameter ohne Namen bei \"{property}\".",
+    "duplicateParam": "Parameter \"{param}\" ist bei \"{property}\" mehrfach angegeben.",
+    "unknownParam": "Unbekannter Parameter \"{param}\" bei \"{property}\".",
+    "paramNoValue": "Parameter \"{param}\" bei \"{property}\" braucht einen Wert.",
+    "paramNotInteger": "Parameter \"{param}\" bei \"{property}\" muss eine ganze Zahl sein.",
+    "paramNotBoolean": "Parameter \"{param}\" bei \"{property}\" muss \"true\" oder \"false\" sein.",
+    "missingParam": "Parameter \"{param}\" fehlt bei \"{property}\".",
+    "unclosedTags": "Nicht geschlossene Tags: {tags}.",
+    "danglingReference": "Nicht geschlossener \"{reference}\" Verweis gefunden."
+  },
+  "common": {
+    "close": "Schließen",
+    "delete": "Löschen",
+    "cancel": "Abbrechen",
+    "confirm": "Weiter",
+    "save": "Speichern",
+    "edit": "Bearbeiten",
+    "add": "Hinzufügen",
+    "new": "Neu",
+    "update": "Aktualisieren",
+    "loading": "Lädt..."
+  },
+  "nav": {
+    "home": "Start",
+    "schema": "Schema",
+    "dialogue": "Dialog",
+    "stories": "Stories",
+    "settings": "Einstellungen",
+    "export": "Export"
+  },
+  "title": {
+    "tagline": "Der Story-Editor für Unity.",
+    "newProject": "Neues Projekt",
+    "importProject": "Projekt importieren",
+    "openProject": "Projekt öffnen",
+    "cards": {
+      "create": {
+        "title": "Erstellen.",
+        "content": "Plane und schreibe interaktive Stories mit einem intuitiven Story-Graph.",
+        "back": "Shakespeare bietet einen visuellen Story-Graph: Zieh Nodes in den Graph und verbinde sie zu einem Story-Ablauf – einfach, intuitiv und leicht zu pflegen."
+      },
+      "code": {
+        "title": "Coden.",
+        "content": "Nutze Variablen, Bedingungen und Events in deiner Story und kommuniziere mit deinem Unity-Code.",
+        "back": "Für die Grundfunktionen brauchst du keinen eigenen Unity-Code. Shakespeare kommuniziert aber in beide Richtungen mit deinem Unity-Projekt, damit du eine komplett eigene Story für dein Spiel bauen kannst."
+      },
+      "compile": {
+        "title": "Kompilieren.",
+        "content": "Bring deine Stories mit einem Klick nach Unity* und erwecke sie zum Leben.",
+        "back": "Shakespeare erzeugt .json-Dateien aus deinen Stories. Das Shakespeare Unity-Package liest und verarbeitet diese Dateien und bringt fertige Komponenten für Textdarstellung, Pfade und Logik mit."
+      }
+    },
+    "openDocumentation": "Dokumentation öffnen",
+    "getUnityPackage": "Unity-Package holen",
+    "downloadDesktopApp": "Desktop App herunterladen",
+    "footer": "*Um Shakespeare-Dateien in Unity zu nutzen, wird das Shakespeare Unity-Package benötigt. Details findest du in der Dokumentation. • v{version} • Copyright © {year} Fabian Kopetzky - alle Rechte vorbehalten"
+  },
+  "menu": {
+    "missingProject": "{project} (fehlt)",
+    "file": {
+      "title": "Datei",
+      "newProject": "Neues Projekt",
+      "importProject": "Projekt importieren",
+      "openProject": "Projekt öffnen",
+      "save": "Speichern",
+      "quit": "Beenden"
+    },
+    "translations": {
+      "title": "Übersetzungen",
+      "import": "Übersetzungs-Datei importieren",
+      "export": "Übersetzungs-Datei exportieren"
+    },
+    "export": {
+      "title": "Export",
+      "downloadProject": "Projekt herunterladen",
+      "compileDownload": "Kompilieren & herunterladen",
+      "compileBuild": "Kompilieren & Bauen",
+      "all": "Alles",
+      "projectMain": "Hauptdatei",
+      "stories": "Stories"
+    }
+  },
+  "overview": {
+    "meta": "Erstellt: {created} • Bearbeitet: {edited} • Version {version}",
+    "exitProject": "Projekt schließen",
+    "openLocation": "Speicherort öffnen",
+    "statistics": "Statistik",
+    "stats": {
+      "dialogues": "Dialoge",
+      "stories": "Stories",
+      "nodes": "Nodes",
+      "languages": "Sprachen",
+      "variables": "Variablen",
+      "textColors": "Textfarben",
+      "events": "Events",
+      "computed": "Berechnet",
+      "extensions": "Erweiterungen"
+    },
+    "projectManagement": "Projekt-Management",
+    "getStarted": "Schnell mit {project} loslegen:",
+    "editProject": "Projekt bearbeiten",
+    "compileProject": "Projekt kompilieren",
+    "projectSettings": "Einstellungen",
+    "deleteProject": "Projekt löschen",
+    "manageLocalProjects": "oder verwalte lokale Projekte:",
+    "projectList": "Projektliste",
+    "deleteConfirm": {
+      "title": "Projekt löschen?",
+      "description": "Möchtest du das Projekt {project} von {author} wirklich löschen? Die Projektdatei {path} wird von deiner Festplatte und aus der Projektliste entfernt. Bereits kompilierte oder heruntergeladene Dateien bleiben erhalten. Das kann nicht rückgängig gemacht werden."
+    },
+    "exitConfirm": {
+      "title": "Projekt schließen?",
+      "description": "Möchtest du {project} wirklich schließen? Ungespeicherte Änderungen gehen verloren. Speichere dein Projekt vorher.",
+      "confirm": "Schließen"
+    },
+    "greetings": {
+      "earlyMorning": {
+        "0": "Schon munter, {name}?",
+        "1": "Frühschicht, {name}?"
+      },
+      "morning": {
+        "0": "Guten Morgen, {name}!",
+        "1": "Leg los, {name}!"
+      },
+      "afternoon": {
+        "0": "Nachmittag, {name}!",
+        "1": "Guten Tag, {name}!"
+      },
+      "evening": {
+        "0": "Guten Abend, {name}!",
+        "1": "Lass uns fertigmachen, {name}!"
+      },
+      "night": {
+        "0": "Gute Nacht, {name}!",
+        "1": "Noch wach, {name}?"
+      }
+    }
+  },
+  "storyElement": {
+    "missingTranslations": "Fehlende Pfad-Übersetzungen!",
+    "nodes": "{n} Nodes | {n} Node | {n} Nodes",
+    "deleteConfirm": {
+      "title": "Story löschen",
+      "description": "Möchtest du '{story}' wirklich löschen? Alle verbundenen Nodes (außer Dialogen) werden ebenfalls gelöscht. Das kann nicht rückgängig gemacht werden."
+    }
+  },
+  "dialogueElement": {
+    "missingTranslations": "Fehlende Übersetzungen!",
+    "sentences": "{n} Sätze | {n} Satz | {n} Sätze",
+    "deleteConfirm": {
+      "title": "Dialog löschen",
+      "description": "Möchtest du '{dialogue}' wirklich löschen? Das kann nicht rückgängig gemacht werden."
+    }
+  },
+  "confirmDialog": {
+    "title": "Bist du sicher?",
+    "description": "Das kann nicht rückgängig gemacht werden."
+  },
+  "projectList": {
+    "title": "Projektliste",
+    "search": "Projekte durchsuchen...",
+    "noMatches": "Keine passenden Projekte",
+    "emptyImportHint": "Du hast schon eine Projektdatei? Importiere sie, um sie zur Liste hinzuzufügen.",
+    "import": "Projekt importieren",
+    "nativeOnly": "Die Projektliste gibt es nur in der Desktop-App."
+  },
+  "projectItem": {
+    "open": "Projekt öffnen",
+    "remove": "Aus Liste entfernen",
+    "delete": "Projektdatei löschen",
+    "current": "Aktiv",
+    "missing": "Pfad existiert nicht mehr",
+    "deleteConfirm": {
+      "title": "Projektdatei löschen?",
+      "description": "Möchtest du das Projekt {project} wirklich löschen? Die Datei {path} wird von deiner Festplatte entfernt. Bereits kompilierte oder heruntergeladene Dateien bleiben erhalten. Das kann nicht rückgängig gemacht werden."
+    },
+    "removeConfirm": {
+      "title": "Aus Liste entfernen?",
+      "description": "{project} aus der Projektliste entfernen? Die Datei {path} bleibt erhalten und du kannst sie jederzeit wieder importieren.",
+      "confirm": "Entfernen"
+    },
+    "openConfirm": {
+      "title": "Projekt öffnen?",
+      "description": "Möchtest du {project} wirklich öffnen? Ungespeicherte Änderungen am aktuellen Projekt gehen verloren. Speichere dein Projekt vorher.",
+      "confirm": "Öffnen"
+    }
+  },
+  "createProject": {
+    "createTitle": "Neues Projekt erstellen",
+    "updateTitle": "Projekt aktualisieren",
+    "projectTitle": "Name",
+    "projectAuthor": "Autor",
+    "directory": "Verzeichnis",
+    "noDirectory": "Kein Verzeichnis ausgewählt",
+    "streamingAssetsWarning": "Speichere dein Projekt nicht in einem StreamingAssets-Ordner: Alles darin wird mit deinem Spiel ausgeliefert, und beim Kompilieren werden die JSON-Dateien im Shakespeare-Ordner gelöscht.",
+    "createButton": "Projekt erstellen",
+    "updateButton": "Projekt aktualisieren",
+    "created": "Projekt {project} erfolgreich erstellt!",
+    "errors": {
+      "titleEmpty": "Name darf nicht leer sein",
+      "titleTooLong": "Name ist zu lang (max. {max} Zeichen)",
+      "titleInvalid": "Nur Buchstaben, Ziffern und '_' erlaubt",
+      "titleReserved": "'{title}' ist ein reservierter Name",
+      "authorEmpty": "Autor darf nicht leer sein",
+      "authorTooLong": "Autor ist zu lang (max. {max} Zeichen)"
+    },
+    "updateConfirm": {
+      "title": "Update bestätigen",
+      "description": "Möchtest du {oldTitle} von {oldAuthor} wirklich in {title} von {author} ändern? Prüfe danach deine Unity-Einbindung und kompiliere das Projekt neu.",
+      "descriptionNative": "Möchtest du {oldTitle} von {oldAuthor} wirklich in {title} von {author} ändern? Die Projektdatei auf deinem Gerät wird ebenfalls umbenannt. Prüfe danach deine Unity-Einbindung und kompiliere das Projekt neu.",
+      "confirm": "Aktualisieren"
+    }
+  },
+  "importProject": {
+    "title": "Projekt importieren",
+    "noFile": "Keine Datei ausgewählt",
+    "dropLabel": "Zieh deine Projektdatei hierher",
+    "dropDescription": "Die Projektdatei ist eine JSON-Datei mit deinem gesamten Projekt.",
+    "confirm": "Importieren",
+    "fileFilter": "Projektdatei",
+    "imported": "Projekt {project} importiert",
+    "errors": {
+      "empty": "Leere Projektdatei. Bitte wähle eine gültige Datei",
+      "importFailed": "Fehler beim Importieren des Projekts",
+      "readFailed": "Fehler beim Lesen der Projektdatei"
+    }
+  },
+  "textColors": {
+    "title": "Textfarben",
+    "help": "<p>Mit Textfarben färbst du Text in Dialogen ein, zum Beispiel um <span class=\"text-primary\">Gefahren, Hinweise</span> oder <span class=\"text-primary\">Quest-Infos</span> hervorzuheben. Änderst du eine Farbe, werden alle Texte mit dieser Farbe aktualisiert.<br><br>Beim Kompilieren wird der Farbwert direkt in den Text geschrieben. Um die Farben auch in Unity zu nutzen, aktiviere in den Einstellungen <span class=\"text-primary\">\"Textfarben kompilieren\"</span>. Dann landen sie in der Hauptdatei des Projekts.</p>",
+    "new": "Neue Farbe",
+    "empty": "Keine Textfarben definiert",
+    "addTitle": "Textfarbe hinzufügen",
+    "editTitle": "Textfarbe bearbeiten",
+    "name": "Name",
+    "nameHelp": "Eindeutiger Name der Farbe.",
+    "errors": {
+      "nameEmpty": "Name darf nicht leer sein",
+      "nameTooLong": "Name darf max. {max} Zeichen lang sein",
+      "nameInvalid": "Nur Buchstaben und Ziffern erlaubt, beginnend mit einem Buchstaben",
+      "hexEmpty": "Hex-Wert darf nicht leer sein",
+      "hexInvalid": "Ungültiger Hex-Wert, z. B. #A1B2C3 oder #FFF",
+      "duplicate": "Eine Textfarbe mit diesem Namen existiert bereits"
+    },
+    "deleteConfirm": {
+      "title": "Textfarbe löschen?",
+      "description": "Möchtest du '{color}' wirklich löschen? Alle Verweise auf diese Farbe werden durch den Hex-Wert ersetzt. Das kann nicht rückgängig gemacht werden."
+    }
+  },
+  "storyVariables": {
+    "title": "Story Variablen",
+    "help": "<p>Story-Variablen speichern den globalen Zustand deines Projekts und deiner Stories. Du nutzt sie als <span class=\"text-primary\">Platzhalter</span> in Dialogsätzen und für die <span class=\"text-primary\">Logik</span> deiner Stories: <span class=\"text-primary\">Pfade, Bedingungen</span> und <span class=\"text-primary\">Story-Nodes</span> werten Story-Variablen aus.<br><br>Im Editor änderst du Story-Variablen mit <span class=\"text-primary\">Operation-Nodes</span>.<br><br>Auch in Unity kannst du Story-Variablen lesen und ändern. Nutze dazu die Methoden <span class=\"text-primary\">GetVariable&lt;T&gt;</span> und <span class=\"text-primary\">SetVariable&lt;T&gt;</span> deiner <span class=\"text-primary\">ShakespeareCore</span> Instanz.</p>",
+    "new": "Neue Variable",
+    "empty": "Keine Story-Variablen definiert",
+    "addTitle": "Story-Variable hinzufügen",
+    "editTitle": "Story-Variable bearbeiten",
+    "name": "Name",
+    "nameHelp": "Eindeutiger Name der Variable.",
+    "type": "Datentyp",
+    "typeHelp": "Welche Art von Wert die Variable speichert.",
+    "default": "Standardwert",
+    "defaultHelp": "Startwert beim Beginn der Story.",
+    "defaultSuffix": "(Standard)",
+    "errors": {
+      "nameEmpty": "Name darf nicht leer sein",
+      "nameTooLong": "Name darf max. {max} Zeichen lang sein",
+      "nameInvalid": "Nur Buchstaben, Ziffern und '_' erlaubt",
+      "noType": "Kein Datentyp ausgewählt",
+      "defaultNotNumber": "Standardwert muss eine gültige Zahl sein",
+      "duplicate": "Eine Variable mit diesem Namen existiert bereits",
+      "duplicateComputed": "Ein berechneter Wert mit diesem Namen existiert bereits"
+    },
+    "deleteConfirm": {
+      "title": "Story-Variable löschen?",
+      "description": "Möchtest du '{variable}' wirklich löschen? Alle Verweise werden durch den Standardwert ersetzt. Das kann nicht rückgängig gemacht werden."
+    }
+  },
+  "events": {
+    "title": "Events",
+    "help": "<p>Mit Events <span class='text-primary'>führst du eigene Logik in deinem C#-Code aus</span>. Du definierst hier die Signatur eines Events und <span class='text-primary'>löst es über Event-Nodes</span> in deinen Stories aus. In Unity abonnierst du Events über ihren Namen und hängst eigene Listener an, zum Beispiel um <span class='text-primary'>Quests zu starten, Items hinzuzufügen oder Menüs zu öffnen</span>.</p>",
+    "new": "Neues Event",
+    "empty": "Keine Events definiert",
+    "addTitle": "Event hinzufügen",
+    "editTitle": "Event bearbeiten",
+    "name": "Name",
+    "nameHelp": "Eindeutiger Name des Events.",
+    "errors": {
+      "nameEmpty": "Name darf nicht leer sein",
+      "nameTooLong": "Name darf max. {max} Zeichen lang sein",
+      "nameInvalid": "Nur Buchstaben, Ziffern und '_' erlaubt",
+      "duplicate": "Ein Event mit diesem Namen existiert bereits"
+    },
+    "createConfirm": {
+      "title": "Event erstellen?",
+      "description": "Möchtest du '{event}' mit dieser Signatur erstellen? Die Signatur kann danach nicht mehr geändert werden.",
+      "confirm": "Erstellen"
+    },
+    "deleteConfirm": {
+      "title": "Event löschen?",
+      "description": "Möchtest du '{event}' wirklich löschen? Alle Verweise in Event-Nodes werden zurückgesetzt. Das kann nicht rückgängig gemacht werden."
+    }
+  },
+  "params": {
+    "title": "Parameter",
+    "add": "Neuer Parameter",
+    "name": "Name",
+    "namePlaceholder": "Parameter Name",
+    "type": "Typ",
+    "count": "Parameter ({count})",
+    "none": "Keine Parameter",
+    "errors": {
+      "nameEmpty": "Parametername darf nicht leer sein",
+      "nameInvalid": "Nur Buchstaben, Ziffern und '_' im Parameternamen erlaubt",
+      "nameTooLong": "Parametername darf max. {max} Zeichen lang sein",
+      "noType": "Kein Datentyp für Parameter '{param}' ausgewählt",
+      "notUnique": "Parameternamen müssen eindeutig sein"
+    }
+  },
+  "computed": {
+    "title": "Berechnete Werte",
+    "help": "<p>Berechnete Werte sind zusammengesetzte Variablen, die ihren Wert anhand von Parametern ermitteln. Ein Beispiel wäre <span class='text-primary'>has_quest(string id)</span>, das anhand der ID prüft, ob eine Quest aktiv ist.<br><br>Berechnet werden die Werte in deinem Unity-Code: Hier legst du nur die Signatur fest, in Unity registrierst du den Wert mit <span class='text-primary'>RegisterComputedProperty(name, handler)</span> an deiner Shakespeare-Instanz.</p>",
+    "new": "Neuer Wert",
+    "empty": "Keine berechneten Werte definiert",
+    "addTitle": "Berechneten Wert hinzufügen",
+    "editTitle": "Berechneten Wert bearbeiten",
+    "name": "Name",
+    "nameHelp": "Eindeutiger Name des berechneten Werts.",
+    "returnType": "Rückgabetyp",
+    "errors": {
+      "nameEmpty": "Name darf nicht leer sein",
+      "nameTooLong": "Name darf max. {max} Zeichen lang sein",
+      "nameInvalid": "Nur Buchstaben, Ziffern und '_' erlaubt",
+      "duplicate": "Ein berechneter Wert mit diesem Namen existiert bereits",
+      "duplicateVariable": "Eine Story-Variable mit diesem Namen existiert bereits",
+      "noReturnType": "Kein Rückgabetyp ausgewählt"
+    },
+    "createConfirm": {
+      "title": "Berechneten Wert erstellen?",
+      "description": "Möchtest du '{property}' mit dieser Signatur erstellen? Die Signatur kann danach nicht mehr geändert werden.",
+      "confirm": "Erstellen"
+    },
+    "deleteConfirm": {
+      "title": "Berechneten Wert löschen?",
+      "description": "Möchtest du '{property}' wirklich löschen? Verweise in Bedingungen werden auf den Standardwert des Typs zurückgesetzt, Verweise in Texten durch '[unknown property]' ersetzt. Das kann nicht rückgängig gemacht werden."
+    },
+    "args": {
+      "title": "{property} konfigurieren",
+      "titleFallback": "Wert konfigurieren",
+      "noParams": "Dieser Wert hat keine Parameter.",
+      "literal": "Fester Wert",
+      "variable": "Variable",
+      "selectVariable": "Variable auswählen",
+      "noVariables": "Keine Variablen vom Typ \"{type}\" vorhanden",
+      "errors": {
+        "notNumber": "Parameter \"{param}\" muss eine gültige Zahl sein",
+        "noVariable": "Keine Variable für Parameter \"{param}\" ausgewählt"
+      }
+    }
+  },
+  "extensions": {
+    "title": "Modell-Erweiterungen",
+    "help": "<p>Mit Modell-Erweiterungen ergänzt du die Datenmodelle von <span class=text-primary>Stories, Dialogen, Sätzen</span> und <span class=text-primary>Pfaden</span>. Lege dazu ein Feld für das gewünschte Modell an und wähle seinen Datentyp. Das Feld erscheint dann im jeweiligen Editor.<br><br>So kannst du eigene Daten hinzufügen, etwa <span class=text-primary>Charakternamen</span> für Dialoge, <span class=text-primary>Typen</span> für Pfade oder <span class=text-primary>Audiodateien</span> für Sätze, um eine Sprachausgabe einzubauen.<br><br>In Unity liest du ein Feld mit <code class=text-primary>CustomFields.GetField(fieldName)</code> direkt am Modell aus. Den Wert kannst du direkt verwenden, auf Objekte in einer Spieldatenbank verweisen lassen oder beliebig anders nutzen.</p>",
+    "new": "Neues Feld",
+    "empty": "Keine Modell-Erweiterungen definiert",
+    "groups": {
+      "dialogue": "Dialog-Erweiterungen",
+      "dialogueSentence": "Satz-Erweiterungen",
+      "story": "Story-Erweiterungen",
+      "branch": "Pfad-Erweiterungen"
+    },
+    "addTitle": "Feld hinzufügen",
+    "editTitle": "Feld bearbeiten",
+    "model": "Modell",
+    "modelHelp": "Das Datenmodell, das dieses Feld erweitert.",
+    "key": "Schlüssel",
+    "keyHelp": "Eindeutiger Name des Felds",
+    "label": "Bezeichnung",
+    "labelHelp": "So heißt das Feld im Editor",
+    "type": "Datentyp",
+    "typeHelp": "Der Datentyp des Felds",
+    "default": "Standardwert",
+    "defaultHelp": "Startwert des Felds",
+    "extends": "Erweitert {model}",
+    "errors": {
+      "nameEmpty": "Schlüssel darf nicht leer sein",
+      "nameTooLong": "Schlüssel darf max. {max} Zeichen lang sein",
+      "nameInvalid": "Nur Buchstaben, Ziffern und '_' erlaubt",
+      "labelEmpty": "Bezeichnung darf nicht leer sein",
+      "labelTooLong": "Bezeichnung darf max. {max} Zeichen lang sein",
+      "noModel": "Kein Modell ausgewählt",
+      "duplicate": "Ein Feld mit diesem Schlüssel existiert bereits"
+    },
+    "deleteConfirm": {
+      "title": "Feld löschen?",
+      "description": "Möchtest du '{field}' wirklich löschen? Alle Werte dieses Felds werden gelöscht. Das kann nicht rückgängig gemacht werden."
+    }
+  },
+  "languages": {
+    "title": "Sprachen",
+    "help": "<p>Mit Sprachen übersetzt du deine Stories, Dialoge und Pfade. Die Standardsprache hat immer die ID \"<span class=text-primary>default</span>\". Ihre Anzeige kannst du an die eigentliche Standardsprache deines Projekts anpassen.<br><br>Sobald du eine weitere Sprache hinzufügst, kannst du in den Editoren übersetzen. Entweder direkt mit einer Referenzsprache oder über den <span class=text-primary>Übersetzungs-Service</span>: Exportiere die Übersetzungen als <span class=text-primary>.csv-Datei</span> und importiere sie wieder, wenn du fertig bist.<br><br>In Unity wird jede Übersetzung einer Story separat gespeichert, damit Shakespeare zur Laufzeit nur die eingestellte Sprache lädt.</p>",
+    "new": "Neue Sprache",
+    "default": "Standardsprache",
+    "translations": "Übersetzungen",
+    "addTitle": "Sprache hinzufügen",
+    "editTitle": "Sprache bearbeiten",
+    "code": "Sprachcode",
+    "codeHelp": "Eindeutige Kennung der Sprache.",
+    "display": "Anzeige",
+    "displayHelp": "So wird die Sprache angezeigt.",
+    "icon": "Icon",
+    "errors": {
+      "codeEmpty": "Sprachcode darf nicht leer sein",
+      "codeTooLong": "Sprachcode darf max. {max} Zeichen lang sein",
+      "codeInvalid": "Nur Buchstaben, Ziffern und '_' erlaubt",
+      "displayEmpty": "Anzeige darf nicht leer sein",
+      "displayTooLong": "Anzeige darf max. {max} Zeichen lang sein",
+      "duplicate": "Eine Sprache mit diesem Code existiert bereits"
+    },
+    "deleteConfirm": {
+      "title": "Sprache löschen?",
+      "description": "Möchtest du '{language}' ({code}) wirklich löschen? Das kann nicht rückgängig gemacht werden."
+    }
+  },
+  "translationMap": {
+    "exportTitle": "Übersetzungs-Datei exportieren",
+    "importTitle": "Übersetzungs-Datei importieren",
+    "placeholder": "Platzhalter",
+    "exportPlaceholderHelp": "Wird für leere Einträge eingesetzt",
+    "importPlaceholderHelp": "Einträge mit diesem Wert werden nicht importiert.",
+    "separator": "Trennzeichen",
+    "semicolon": "Semikolon",
+    "comma": "Komma",
+    "includedTranslations": "Enthaltene Übersetzungen",
+    "download": "Herunterladen",
+    "dropLabel": "Zieh deine Übersetzungs-Datei hierher",
+    "dropDescription": "Eine .csv-Datei mit allen Übersetzungen deines Projekts.",
+    "exported": "Übersetzungs-Datei für {project} exportiert",
+    "imported": "Übersetzungs-Datei für {project} importiert",
+    "errors": {
+      "empty": "Leere Übersetzungs-Datei. Bitte wähle eine gültige Datei",
+      "readFailed": "Fehler beim Lesen der Übersetzungs-Datei"
+    }
+  },
+  "conditionInput": {
+    "title": "Bedingung bearbeiten",
+    "newVariable": "Neue Variable",
+    "newComputed": "Neuer berechneter Wert",
+    "constrainType": "Typ einschränken",
+    "left": "Links",
+    "operator": "Operator",
+    "right": "Rechts",
+    "value": "Wert",
+    "addClause": "Klausel hinzufügen",
+    "reset": "Bedingung zurücksetzen",
+    "errors": {
+      "variableMissing": "Jeder Variablen-Operand braucht eine Variable",
+      "computedMissing": "Jeder Operand braucht einen berechneten Wert",
+      "literalMissing": "Jeder feste Wert muss ausgefüllt sein",
+      "literalNotNumber": "Zahlenwerte müssen gültige Zahlen sein"
+    }
+  },
+  "computedArgs": {
+    "errors": {
+      "missingProperty": "Der ausgewählte berechnete Wert existiert nicht mehr",
+      "notConfigured": "Parameter \"{param}\" von \"{property}\" ist nicht konfiguriert",
+      "noValue": "Parameter \"{param}\" von \"{property}\" braucht einen Wert",
+      "notNumber": "Parameter \"{param}\" von \"{property}\" muss eine gültige Zahl sein",
+      "noVariable": "Keine Variable für Parameter \"{param}\" von \"{property}\" ausgewählt"
+    }
+  },
+  "nodeEditor": {
+    "properties": "Eigenschaften",
+    "id": "ID",
+    "description": "Beschreibung (intern)",
+    "titles": {
+      "create": "Neue Node erstellen",
+      "read": "Node {id}",
+      "update": "{id} bearbeiten"
+    },
+    "errors": {
+      "idInvalid": "Nur Buchstaben, Ziffern und '_' im Node-Schlüssel erlaubt",
+      "idTooLong": "Node-Schlüssel darf max. {max} Zeichen lang sein",
+      "nodeMissing": "Fehler: Node \"{id}\" existiert nicht (mehr)"
+    }
+  },
+  "dialogueEditor": {
+    "sentences": "Sätze ({count})",
+    "edit": "Bearbeiten",
+    "preview": "Vorschau",
+    "language": "Sprache",
+    "referenceLanguage": "Referenz",
+    "addSentence": "Satz hinzufügen",
+    "errors": {
+      "missingDefault": "Satz {index} hat keinen Inhalt in der Standardsprache.",
+      "sentenceError": "Satz {index} ({code}): {error}",
+      "idEmpty": "Die ID eines Dialogs darf nicht leer sein",
+      "duplicate": "Ein Dialog mit der ID \"{id}\" existiert bereits",
+      "noSentences": "Füge vor dem Speichern mindestens einen Satz hinzu.",
+      "moreIssues": "{first} (+{n} weiterer Fehler) | {first} (+{n} weitere Fehler)"
+    },
+    "noContent": "Noch kein Inhalt in dieser Sprache..."
+  },
+  "slideover": {
+    "discardConfirm": {
+      "title": "Änderungen verwerfen?",
+      "description": "Möchtest du alle Änderungen an diesem Element verwerfen?",
+      "confirm": "Verwerfen",
+      "cancel": "Weiter arbeiten"
+    }
+  },
+  "richEditor": {
+    "wrap": "Auswahl in {tag} einschließen",
+    "applySwatch": "{color} anwenden",
+    "applyColor": "Farbe anwenden",
+    "moreWarnings": "(+{n} weitere)",
+    "placeholder": "Text eingeben: {variable} für Variablen, {computed} für berechnete Werte",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "remove": "Entfernen",
+    "errors": {
+      "noSelection": "Markiere zuerst einen Text.",
+      "unknownColor": "Textfarbe {color} existiert nicht.",
+      "invalidColor": "Ungültiger Farbwert."
+    }
+  },
+  "storyEditor": {
+    "titles": {
+      "create": "Neue Story erstellen",
+      "read": "Story {id}"
+    },
+    "errors": {
+      "idEmpty": "Die ID einer Story darf nicht leer sein",
+      "idTooLong": "Story-Schlüssel darf max. {max} Zeichen lang sein",
+      "idInvalid": "Nur Buchstaben, Ziffern und '_' im Story-Schlüssel erlaubt",
+      "duplicate": "Eine Story mit der ID \"{id}\" existiert bereits"
+    }
+  },
+  "storyGraph": {
+    "title": "Story-Graph",
+    "help": "<p>Im Story-Graph entwirfst und baust du interaktive Stories.<br><br><span class='text-primary font-semibold'>Nodes</span><br>Erstelle Nodes über die Toolbar oder per Rechtsklick im Editor. Klicke auf eine Node, um sie zu konfigurieren (Dialog abspielen, Logik ausführen...). Zieh Verbindungen von den Ausgängen zur nächsten Node. Per Rechtsklick auf eine Node legst du sie als Startpunkt fest oder löschst sie.<br><br><span class='font-semibold text-primary'>Verbindungen</span><br>Eine Verbindung führt vom Ausgang einer Node zum Eingang einer anderen. Zieh einfach von einem Pin, um sie zu erstellen. Zum Löschen klickst du die Verbindung an und drückst <span class=text-toned>Entf</span>, oder du löschst die Node, zu der sie führt.</p>",
+    "insertNode": "{type}-Node einfügen",
+    "createNode": "{type}-Node erstellen",
+    "setEntry": "Als Startpunkt festlegen",
+    "deleteNode": "Node löschen",
+    "errors": {
+      "noMatchingPin": "Diese Node hat keinen passenden Ausgang für diese Verbindung.",
+      "createFailed": "Node konnte nicht erstellt werden: {error}"
+    }
+  },
+  "branchEditor": {
+    "title": "Pfad-Node bearbeiten",
+    "branches": "Pfade ({count})",
+    "editingLanguage": "Sprache",
+    "condition": "Bedingung",
+    "alwaysShown": "Dieser Pfad wird immer angezeigt",
+    "editCondition": "Bedingung bearbeiten",
+    "addCondition": "Bedingung hinzufügen",
+    "addBranch": "Pfad hinzufügen",
+    "errors": {
+      "missingDefault": "Pfad {index} hat keinen Inhalt in der Standardsprache.",
+      "branchError": "Pfad {index} ({code}): {error}",
+      "noBranches": "Füge vor dem Speichern mindestens einen Pfad hinzu."
+    }
+  },
+  "conditionEditor": {
+    "title": "Bedingungs-Node bearbeiten",
+    "current": "Aktuelle Bedingung",
+    "empty": "Keine Bedingung. Die Node ergibt immer 'false'"
+  },
+  "storyNodeEditor": {
+    "title": "Dialog-Node bearbeiten",
+    "dialogue": "Dialog",
+    "dialogueHelp": "Der Dialog, den diese Node abspielt",
+    "selectDialogue": "Dialog auswählen",
+    "noDescription": "Keine Beschreibung"
+  },
+  "eventEditor": {
+    "title": "Event-Node bearbeiten",
+    "event": "Event",
+    "eventHelp": "Das Event, das diese Node auslöst.",
+    "selectEvent": "Event auswählen",
+    "paramCount": "{n} Parameter | {n} Parameter | {n} Parameter",
+    "errors": {
+      "noEvent": "Kein Event ausgewählt"
+    }
+  },
+  "operationEditor": {
+    "title": "Operation-Node bearbeiten",
+    "variable": "Variable",
+    "selectVariable": "Variable auswählen",
+    "action": "Aktion",
+    "operation": "Operation",
+    "literalValue": "Fester Wert",
+    "actions": {
+      "set": "Setzen auf",
+      "add": "Addieren",
+      "subtract": "Subtrahieren"
+    },
+    "targets": {
+      "add": "Zu addierender Wert",
+      "subtract": "Zu subtrahierender Wert",
+      "set": "Neuer Wert"
+    },
+    "errors": {
+      "noVariable": "Wähle eine Variable aus",
+      "variableMissing": "Die ausgewählte Variable existiert nicht mehr",
+      "integerOnly": "Addieren/Subtrahieren geht nur mit Zahl-Variablen",
+      "noTargetVariable": "Wähle eine Variable als Wert aus",
+      "noValue": "Gib einen Wert ein",
+      "notNumber": "Der Wert muss eine gültige Zahl sein"
+    }
+  },
+  "randomEditor": {
+    "title": "Zufalls-Node bearbeiten",
+    "branches": "Pfade",
+    "empty": "Noch keine Pfade. Füge einen hinzu, um loszulegen.",
+    "weight": "Gewichtung",
+    "errors": {
+      "minOneBranch": "Eine Zufalls-Node braucht mindestens einen Pfad",
+      "noBranches": "Ohne Pfade kann die Node nicht gespeichert werden. Füge einen Pfad hinzu.",
+      "zeroWeight": "Die Gesamtgewichtung darf nicht 0 sein. Gib den Pfaden eine Gewichtung."
+    }
+  },
+  "switchEditor": {
+    "title": "Switch-Node bearbeiten",
+    "switchOn": "Switch auf",
+    "selectTarget": "Variable oder Wert auswählen",
+    "arguments": "Argumente: {args}",
+    "cases": "Cases",
+    "case": "Case {index}",
+    "duplicateValue": "Ein anderer Case nutzt diesen Wert bereits.",
+    "addCase": "Case hinzufügen",
+    "errors": {
+      "deleteDefault": "Der Standard-Pfad einer Switch-Node kann nicht gelöscht werden",
+      "noTarget": "Wähle eine Variable oder einen berechneten Wert für den Switch.",
+      "noCases": "Ohne Cases kann die Node nicht gespeichert werden. Füge einen Case hinzu.",
+      "noValue": "Jeder Case braucht einen Wert",
+      "notInteger": "Zahlenwerte von Cases müssen ganze Zahlen sein",
+      "duplicates": "Jeder Case braucht einen eindeutigen Wert. Behebe die Duplikate zum Speichern."
+    }
+  },
+  "dialoguesPage": {
+    "title": "Dialoge",
+    "description": "Schreibe Dialoge und nutze sie in beliebigen Stories!",
+    "new": "Neuer Dialog",
+    "search": "Dialoge durchsuchen...",
+    "noMatches": "Keine passenden Dialoge",
+    "empty": "Noch keine Dialoge im Projekt",
+    "first": "Erster Dialog"
+  },
+  "storiesPage": {
+    "title": "Stories",
+    "description": "Ordne deine Dialoge und erwecke deine Stories mit Abläufen zum Leben!",
+    "new": "Neue Story",
+    "search": "Stories durchsuchen...",
+    "noMatches": "Keine passenden Stories",
+    "empty": "Noch keine Stories im Projekt",
+    "first": "Erste Story"
+  },
+  "schemaPage": {
+    "title": "Schema",
+    "description": "Definiere Variablen und Events, füge Sprachen hinzu und erweitere die Datenmodelle um eigene Felder.",
+    "tabs": {
+      "languages": "Sprachen",
+      "variables": "Variablen",
+      "events": "Events & Werte",
+      "model": "Modell-Erweiterungen"
+    }
+  },
+  "storyBoard": {
+    "notFound": "Eine Story mit der ID {id} existiert nicht"
+  },
+  "exportPage": {
+    "title": "Export",
+    "description": "Speichere, lade und kompiliere dein Projekt für Unity. Importiere außerdem Übersetzungen gesammelt per .csv-Datei!",
+    "downloadsFolder": "Downloads",
+    "project": {
+      "title": "Projekt",
+      "download": "Lade die Projektdatei in den {folder}-Ordner deines Geräts herunter.",
+      "info": "Die Projektdatei ist eine einzelne .json-Datei mit deinem gesamten Projekt. Sichere sie als Backup oder teile sie mit deinem Team.",
+      "location": "Die Projektdatei liegt unter {path} auf deinem Gerät. Shakespeare lädt sie von dort.",
+      "downloadButton": "Projektdatei herunterladen",
+      "openLocation": "Speicherort öffnen"
+    },
+    "compile": {
+      "title": "Kompilieren",
+      "intro": "Beim Kompilieren werden deine Stories und Übersetzungen in mehrere .json-Dateien aufgeteilt, damit das {package} sie laden und verarbeiten kann.",
+      "package": "Shakespeare Unity-Package",
+      "info": "Dabei entsteht eine Hauptdatei {file} und je Story eine Datei pro Übersetzung. So lädt Unity nur die Daten, die gerade gebraucht werden. Benenne die erzeugten Dateien nicht um!",
+      "download": "Kompiliere die Dateien und lade sie in den {folder}-Ordner herunter.",
+      "downloadAll": "Alles kompilieren & herunterladen",
+      "onlyMain": "Nur Hauptdatei",
+      "onlyStories": "Nur Stories",
+      "build": "Kompiliere die Dateien und baue sie direkt in dein Unity-Projekt. Lege dazu den {setting} in den Einstellungen fest.",
+      "buildAll": "Alles kompilieren & bauen"
+    },
+    "translations": {
+      "title": "Übersetzungen",
+      "intro": "Exportiere alle Übersetzungen in eine .csv-Datei, um sie gesammelt zu bearbeiten, weiterzugeben oder automatisch zu übersetzen. Importiere die Datei danach wieder in dein Projekt.",
+      "export": "Übersetzungen exportieren",
+      "import": "Übersetzungen importieren",
+      "empty": "Keine Übersetzungen im Projekt. Für den Übersetzungs-Service brauchst du mindestens eine weitere Sprache."
+    }
+  }
+}

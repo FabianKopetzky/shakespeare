@@ -43,6 +43,7 @@
           color="secondary"
           variant="soft"
           icon="material-symbols:folder-open-sharp"
+          @click="openProjectInExplorer(currentProjectPath)"
           >{{ $t("exportPage.project.openLocation") }}</UButton
         >
       </div>
@@ -161,6 +162,7 @@ const {
   downloadCompiledProject,
   buildProject,
   buildStories,
+  openProjectInExplorer,
 } = useProjectHandler();
 
 const { isNativeApp, currentProjectPath } = storeToRefs(useAppStore());

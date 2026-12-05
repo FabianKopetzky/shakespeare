@@ -3,7 +3,7 @@
     <div class="flex flex-row justify-between items-start">
       <div>
         <h1>{{ t("settings.title") }}</h1>
-        <div class="max-w-150">
+        <div class="w-[75%] max-lg:max-w-150">
           <span class="self-end text-dimmed text-balance">{{
             t("settings.description")
           }}</span>
@@ -11,6 +11,7 @@
       </div>
       <UButton
         icon="material-symbols:reset-wrench-sharp"
+        class="text-nowrap"
         @click="resetConfirmOpen = true"
         >{{ t("settings.reset") }}</UButton
       >
@@ -25,7 +26,9 @@
     <PageSection :title="t('settings.sections.unity')" />
 
     <div class="flex flex-col gap-2 w-[50%]">
-      <UFormField class="w-full"   :label="t('settings.streamingAssetsPath.label')">
+      <UFormField
+        class="w-full"
+        :label="t('settings.streamingAssetsPath.label')">
         <div class="flex flex-row items-center gap-4">
           <UInput
             :disabled="!isNativeApp"
@@ -51,19 +54,6 @@
     <PageSection :title="t('settings.sections.editor')" />
 
     <div class="flex flex-col gap-2 w-[50%] mt-4">
-      <UFormField class="w-full" :label="t('settings.editorLanguage.label')">
-        <div class="flex flex-row items-center gap-4">
-          <USelect
-            class="w-full"
-            :items="editorLanguageItems"
-            :icon="selectedEditorLanguageIcon"
-            :model-value="editorLanguage"
-            @update:model-value="onEditorLanguageChange" />
-          <Help
-            :title="t('settings.editorLanguage.label')"
-            :messageHtml="t('settings.editorLanguage.help')" />
-        </div>
-      </UFormField>
       <!-- COMING IN NEW VERSION -->
       <!-- <div class="flex flex-row items-center justify-between gap-4 w-full">
         <UCheckbox
@@ -104,12 +94,27 @@
           :label="t('settings.showMissingTranslations')"
           v-model="settings.showMissingTranslations" />
       </div>
+      <UFormField
+        class="w-full mt-4"
+        :label="t('settings.editorLanguage.label')">
+        <div class="flex flex-row items-center gap-4">
+          <USelect
+            class="w-full"
+            :items="editorLanguageItems"
+            :icon="selectedEditorLanguageIcon"
+            :model-value="editorLanguage"
+            @update:model-value="onEditorLanguageChange" />
+          <Help
+            :title="t('settings.editorLanguage.label')"
+            :messageHtml="t('settings.editorLanguage.help')" />
+        </div>
+      </UFormField>
     </div>
 
     <PageSection :title="t('settings.sections.appearance')" />
 
     <div class="flex flex-col gap-2 w-[50%]">
-      <UFormField class="w-full"   :label="t('settings.storyGraph.pattern')">
+      <UFormField class="w-full" :label="t('settings.storyGraph.pattern')">
         <USelect
           class="w-full"
           :items="[
@@ -170,9 +175,8 @@ import { useAppStore } from "../stores/app.ts";
 import { useProjectHandler } from "../composables/projectHandler.ts";
 
 const { settings } = storeToRefs(useContentStore());
-const { isNativeApp, unityStreamingAssetsPath, editorLanguage } = storeToRefs(
-  useAppStore(),
-);
+const { isNativeApp, unityStreamingAssetsPath, editorLanguage } =
+  storeToRefs(useAppStore());
 const { setUnityStreamingAssetsPath, setEditorLanguage } = useProjectHandler();
 const { t } = useI18n();
 
