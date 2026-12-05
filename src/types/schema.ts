@@ -203,7 +203,6 @@ export type TextColor = {
 //* SETTINGS
 
 export type Preferences = {
-  unityStreamingAssetsPath: string,
   compileTextColors: boolean,
   warnBeforeDiscarding: boolean,
   warnBeforeClosing: boolean,

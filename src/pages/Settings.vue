@@ -6,8 +6,9 @@
         <div class="max-w-150">
           <span class="self-end text-dimmed text-balance"
             >Manage preferences of this project. Settings are stored per
-            project. Some settings are only available in the native app and will
-            not work on the web!</span
+            project, except the Unity streaming assets path, which is stored on
+            this machine only. Some settings are only available in the native
+            app and will not work on the web!</span
           >
         </div>
       </div>
@@ -19,7 +20,7 @@
       <ConfirmDialog
         v-model:open="resetConfirmOpen"
         title="Reset settings?"
-        description="Your project settings are about to be reset to their default. The Unity streaming assets path will remain unchanged. Are you sure you want to proceed?"
+        description="Your project settings are about to be reset to their default. The Unity streaming assets path is a local setting and will remain unchanged. Are you sure you want to proceed?"
         @confirm="resetSettings()" />
     </div>
     <div class="w-full h-0.5 bg-accented mt-12 mb-6" />
@@ -32,10 +33,11 @@
           <UInput
             :disabled="!isNativeApp"
             class="w-full"
-            v-model="settings.unityStreamingAssetsPath" />
+            v-model="streamingAssetsPath"
+            @change="saveStreamingAssetsPath" />
           <Help
             title="Streaming Assets Path"
-            messageHtml='<p>Provide the base path to the <span class="text-primary">StreamingAssets</span> folder of your unity project. The folder should be located at the base of the project:<br><br> <code class="text-primary">YourProject/Assets/StreamingAssets</code><br><br> Shakespeare will then infer the correct main and story path from the project structure. Make sure your project is configured correctly.</p>' />
+            messageHtml='<p>Provide the base path to the <span class="text-primary">StreamingAssets</span> folder of your unity project. The folder should be located at the base of the project:<br><br> <code class="text-primary">YourProject/Assets/StreamingAssets</code><br><br> Shakespeare will then infer the correct main and story path from the project structure. Make sure your project is configured correctly.<br><br>This path is a <span class="text-primary">local setting</span>: it is stored on this machine only, not in the project file. Everyone working on the project can set their own path, and changing it does not affect anyone else.</p>' />
         </div>
       </UFormField>
       <div class="flex flex-row items-center justify-between gap-4 w-full">
@@ -149,15 +151,28 @@ import { storeToRefs } from "pinia";
 import { useContentStore } from "../stores/content";
 import defaultSettings from "../utils/settings";
 import ConfirmDialog from "../components/forms/ConfirmDialog.vue";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import PageSection from "../components/widget/PageSection.vue";
 import { useAppStore } from "../stores/app.ts";
+import { useProjectHandler } from "../composables/projectHandler.ts";
 
 const { settings } = storeToRefs(useContentStore());
-const { isNativeApp } = storeToRefs(useAppStore());
+const { isNativeApp, unityStreamingAssetsPath } = storeToRefs(useAppStore());
+const { setUnityStreamingAssetsPath } = useProjectHandler();
 const resetConfirmOpen = ref<boolean>(false);
+
+const streamingAssetsPath = ref<string>(unityStreamingAssetsPath.value);
+watch(unityStreamingAssetsPath, (value) => (streamingAssetsPath.value = value));
+
+async function saveStreamingAssetsPath(): Promise<void> {
+  const value = streamingAssetsPath.value.trim();
+  if (value === unityStreamingAssetsPath.value) return;
+  if (!(await setUnityStreamingAssetsPath(value))) {
+    streamingAssetsPath.value = unityStreamingAssetsPath.value;
+  }
+}
+
 function resetSettings(): void {
-  const unityPath = settings.value.unityStreamingAssetsPath;
-  settings.value = { ...defaultSettings, unityStreamingAssetsPath: unityPath };
+  settings.value = { ...defaultSettings };
 }
 </script>

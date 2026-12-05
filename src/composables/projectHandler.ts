@@ -20,7 +20,8 @@ export interface ProjectFileEntry {
 
 interface ProjectReference {
     name: string,
-    path: string
+    path: string,
+    unityStreamingAssetsPath?: string
 }
 interface ProjectMeta {
     projects: ProjectReference[]
@@ -55,7 +56,7 @@ export function useProjectHandler() {
         return await join(directory, `${projectName}.json`);
     }
     async function getUnityStoryPath(): Promise<string> {
-        if(!contentStore.settings.unityStreamingAssetsPath || contentStore.settings.unityStreamingAssetsPath.length <= 0) return '';
+        if(!appStore.unityStreamingAssetsPath || appStore.unityStreamingAssetsPath.length <= 0) return '';
         const base = await getUnityProjectPath();
         try {
             return await invoke<string>('resolve_project_path', { base: base, subfolder: 'Stories'});
@@ -65,10 +66,10 @@ export function useProjectHandler() {
         }
     }
     async function getUnityProjectPath(): Promise<string> {
-        if(!contentStore.settings.unityStreamingAssetsPath || contentStore.settings.unityStreamingAssetsPath.length <= 0) return '';
+        if(!appStore.unityStreamingAssetsPath || appStore.unityStreamingAssetsPath.length <= 0) return '';
         
         try {
-            return await invoke<string>('resolve_project_path', { base: contentStore.settings.unityStreamingAssetsPath, subfolder: 'Shakespeare'});
+            return await invoke<string>('resolve_project_path', { base: appStore.unityStreamingAssetsPath, subfolder: 'Shakespeare'});
         } catch(err) {
             console.error('Error resolving unity project path:', err);
             return '';
@@ -91,7 +92,11 @@ export function useProjectHandler() {
             const data = JSON.parse(await readTextFile(path));
             const projects: ProjectReference[] = Array.isArray(data?.projects)
                 ? data.projects.filter((p: any) => typeof p?.path === 'string' && p.path.length > 0)
-                    .map((p: any) => ({ name: typeof p.name === 'string' ? p.name : '', path: p.path }))
+                    .map((p: any) => ({
+                        name: typeof p.name === 'string' ? p.name : '',
+                        path: p.path,
+                        unityStreamingAssetsPath: typeof p.unityStreamingAssetsPath === 'string' ? p.unityStreamingAssetsPath : ''
+                    }))
                 : [];
             return { projects };
         } catch(err) {
@@ -116,14 +121,44 @@ export function useProjectHandler() {
     }
     async function updateProjectReference(oldPath: string, newPath: string, name: string): Promise<void> {
         const meta = await readProjectMeta();
+        const old = meta.projects.find(p => isSamePath(p.path, oldPath));
         meta.projects = meta.projects.filter(p => !isSamePath(p.path, oldPath) && !isSamePath(p.path, newPath));
-        meta.projects.push({ name, path: newPath });
+        meta.projects.push({ name, path: newPath, unityStreamingAssetsPath: old?.unityStreamingAssetsPath ?? '' });
         await writeProjectMeta(meta);
     }
     async function removeProjectReference(path: string): Promise<void> {
         const meta = await readProjectMeta();
         meta.projects = meta.projects.filter(p => !isSamePath(p.path, path));
         await writeProjectMeta(meta);
+    }
+
+    /** Loads the local settings of a referenced project into the app store */
+    async function loadLocalProjectSettings(path: string): Promise<void> {
+        const meta = await readProjectMeta();
+        const reference = meta.projects.find(p => isSamePath(p.path, path));
+        appStore.unityStreamingAssetsPath = reference?.unityStreamingAssetsPath ?? '';
+    }
+    /** Sets the local StreamingAssets path of the current project. Only affects this machine. (native only) */
+    async function setUnityStreamingAssetsPath(value: string): Promise<boolean> {
+        if(!appStore.isNativeApp || !appStore.currentProjectPath) return false;
+
+        try {
+            const meta = await readProjectMeta();
+            let reference = meta.projects.find(p => isSamePath(p.path, appStore.currentProjectPath));
+            if(!reference) {
+                reference = { name: contentStore.projectTitle, path: appStore.currentProjectPath };
+                meta.projects.push(reference);
+            }
+            reference.unityStreamingAssetsPath = value;
+            await writeProjectMeta(meta);
+
+            appStore.unityStreamingAssetsPath = value;
+            return true;
+        } catch(err) {
+            console.error('Failed to save StreamingAssets path:', err);
+            displayError(`Could not save the StreamingAssets path: ${err}`);
+            return false;
+        }
     }
 
     async function getProjects(): Promise<ProjectFileEntry[]> {
@@ -197,6 +232,8 @@ export function useProjectHandler() {
             contentStore.projectAuthor = project.projectAuthor ?? fallbackAuthor;
 
             contentStore.settings = project.settings ?? structuredClone(defaultSettings);
+            // the StreamingAssets path is a local setting (project_meta.json), keep it out of the shared file
+            delete (contentStore.settings as any).unityStreamingAssetsPath;
             contentStore.meta = project.meta ?? {
                 createdAt: new Date(Date.now()).toLocaleDateString(),
                 lastEdited: new Date(Date.now()).toLocaleDateString(),
@@ -228,6 +265,7 @@ export function useProjectHandler() {
         loadProjectDataToStore(null, '', '');
         appStore.projectLoaded = false;
         appStore.currentProjectPath = '';
+        appStore.unityStreamingAssetsPath = '';
     }
 
     //* PROJECT HANDLING
@@ -273,6 +311,7 @@ export function useProjectHandler() {
             appStore.currentProjectPath = path;
             try {
                 await addProjectReference(contentStore.projectTitle, path);
+                await loadLocalProjectSettings(path);
             } catch(err) {
                 console.error('Failed to add project reference:', err);
                 displayError(`The project was opened, but could not be added to the project list: ${err}`);
@@ -313,6 +352,7 @@ export function useProjectHandler() {
         if(appStore.isNativeApp) {
             // also directly create the file and reference it
             appStore.currentProjectPath = path;
+            appStore.unityStreamingAssetsPath = '';
             if(!await saveCurrentProject(path)) return false;
             await addProjectReference(title, path);
         }
@@ -483,6 +523,7 @@ export function useProjectHandler() {
 
             // keep the listed name in sync with the file
             await addProjectReference(contentStore.projectTitle, path);
+            await loadLocalProjectSettings(path);
             return true;
         } catch(err) {
             displayError(`An error occurred loading from ${path}: ${err}`);
@@ -586,6 +627,7 @@ export function useProjectHandler() {
         renameCurrentProject,
         deleteProject,
         removeProjectFromList,
+        setUnityStreamingAssetsPath,
         saveCurrentProject,
         openProjectInExplorer,
         unloadProject,

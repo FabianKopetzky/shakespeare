@@ -1,7 +1,6 @@
 import type { Preferences } from "../types/schema";
 
 const defaultSettings: Preferences = {
-  unityStreamingAssetsPath: "",
   compileTextColors: false,
   warnBeforeClosing: true,
   warnBeforeDiscarding: true,
