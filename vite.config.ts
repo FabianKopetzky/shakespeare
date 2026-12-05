@@ -1,6 +1,10 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import ui from '@nuxt/ui/vite'
+import { readFileSync } from 'node:fs'
+
+// single source of truth for the app version: package.json
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8'))
 
 const disabledState =
   'disabled:opacity-50! disabled:cursor-not-allowed! ' +
@@ -9,6 +13,9 @@ const disabledState =
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+  },
   plugins: [
     vue(), 
     ui(
@@ -116,6 +123,7 @@ export default defineConfig({
           modal: {
             slots: {
               content: 'rounded-none! border-none!',
+              body: 'wrap-anywhere',
               title: 'text-default!',
               overlay: 'bg-black/60!'
             }

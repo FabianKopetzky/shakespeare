@@ -123,7 +123,7 @@
   <ConfirmDialog
     v-model:open="showDeleteConfirm"
     title="Delete project"
-    :description="`Are you sure you want to delete the project ${projectTitle} by ${projectAuthor}? The project file will be removed from your disk, but already compiled or downloaded files remain untouched. This cannot be undone.`"
+    :description="`Are you sure you want to delete the project ${projectTitle} by ${projectAuthor}? The project file ${currentProjectPath} will be removed from your disk and from your project list, but already compiled or downloaded files remain untouched. This cannot be undone.`"
     confirm-label="Delete"
     color="error"
     icon="material-symbols:delete-outline-sharp"
@@ -177,7 +177,7 @@ const showExitConfirm = ref<boolean>(false);
 const editProjectTitleOpen = ref<boolean>(false);
 
 async function deleteOpenProject(): Promise<void> {
-  const res = await deleteProject(projectTitle.value);
+  const res = await deleteProject(currentProjectPath.value);
   if (res) router.push("/");
 }
 const greetingMessage = computed<string>(() => {

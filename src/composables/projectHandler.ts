@@ -3,18 +3,37 @@ import { useContentStore } from "../stores/content";
 import { useCompiler } from "./compiler";
 import { useWidget } from "./widget";
 
-import { appDataDir, join } from "@tauri-apps/api/path";
-import { exists, mkdir, readDir, readTextFile, remove, rename, writeTextFile } from "@tauri-apps/plugin-fs";
+import { appDataDir, dirname, join } from "@tauri-apps/api/path";
+import { exists, mkdir, readTextFile, remove, rename, writeTextFile } from "@tauri-apps/plugin-fs";
 
 import { isValidProject } from "./projectValidator";
 import { invoke } from "@tauri-apps/api/core";
 import defaultSettings from "../utils/settings";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 
-export const SHAKESPEARE_VERSION = "1.0.2";
+export const SHAKESPEARE_VERSION: string = __APP_VERSION__;
 export interface ProjectFileEntry {
     name: string,
-    path: string
+    path: string,
+    exists: boolean
+}
+
+interface ProjectReference {
+    name: string,
+    path: string,
+    unityStreamingAssetsPath?: string
+}
+interface ProjectMeta {
+    projects: ProjectReference[]
+}
+
+const PROJECT_META_FILE = 'project_meta.json';
+
+function normalizePath(path: string): string {
+    return path.replace(/\\/g, '/').toLowerCase();
+}
+function isSamePath(a: string, b: string): boolean {
+    return normalizePath(a) === normalizePath(b);
 }
 
 export function useProjectHandler() {
@@ -25,22 +44,19 @@ export function useProjectHandler() {
     const { displayError, displaySuccess } = useWidget();
 
     //* UTILS
-    async function getProjectDir(): Promise<string> {
-        if(!appStore.isNativeApp) return '';
+    async function getProjectMetaPath(): Promise<string> {
         const base = await appDataDir();
-        const dir = await join(base, 'Projects');
-        if(!await exists(dir)) {
-            await mkdir(dir, { recursive: true});
+        if(!await exists(base)) {
+            await mkdir(base, { recursive: true });
         }
-        return dir;
+        return await join(base, PROJECT_META_FILE);
     }
-    async function getProjectPath(projectName: string): Promise<string> {
+    async function getProjectPath(directory: string, projectName: string): Promise<string> {
         if(!appStore.isNativeApp) return '';
-        const base = await getProjectDir();
-        return await join(base, `${projectName}.json`);
+        return await join(directory, `${projectName}.json`);
     }
     async function getUnityStoryPath(): Promise<string> {
-        if(!contentStore.settings.unityStreamingAssetsPath || contentStore.settings.unityStreamingAssetsPath.length <= 0) return '';
+        if(!appStore.unityStreamingAssetsPath || appStore.unityStreamingAssetsPath.length <= 0) return '';
         const base = await getUnityProjectPath();
         try {
             return await invoke<string>('resolve_project_path', { base: base, subfolder: 'Stories'});
@@ -50,10 +66,10 @@ export function useProjectHandler() {
         }
     }
     async function getUnityProjectPath(): Promise<string> {
-        if(!contentStore.settings.unityStreamingAssetsPath || contentStore.settings.unityStreamingAssetsPath.length <= 0) return '';
+        if(!appStore.unityStreamingAssetsPath || appStore.unityStreamingAssetsPath.length <= 0) return '';
         
         try {
-            return await invoke<string>('resolve_project_path', { base: contentStore.settings.unityStreamingAssetsPath, subfolder: 'Shakespeare'});
+            return await invoke<string>('resolve_project_path', { base: appStore.unityStreamingAssetsPath, subfolder: 'Shakespeare'});
         } catch(err) {
             console.error('Error resolving unity project path:', err);
             return '';
@@ -67,25 +83,97 @@ export function useProjectHandler() {
         if(!appStore.isNativeApp) return;
         await writeTextFile(path, content);
     }
-    async function getProjects(): Promise<ProjectFileEntry[]> {
-        if(!appStore.isNativeApp) return [];
-        const dir = await getProjectDir();
-        const entries = await readDir(dir);
 
-        const jsonFiles = entries.filter(e => e.isFile && e.name.toLowerCase().endsWith(".json"));
+    async function readProjectMeta(): Promise<ProjectMeta> {
+        const path = await getProjectMetaPath();
+        if(!await exists(path)) return { projects: [] };
 
-        const projects = await Promise.all(jsonFiles.map(async (e) => ({
-            name: e.name.substring(0, e.name.length - 5),
-            path: await(join(dir, e.name))
-        })));
-
-        return projects;
+        try {
+            const data = JSON.parse(await readTextFile(path));
+            const projects: ProjectReference[] = Array.isArray(data?.projects)
+                ? data.projects.filter((p: any) => typeof p?.path === 'string' && p.path.length > 0)
+                    .map((p: any) => ({
+                        name: typeof p.name === 'string' ? p.name : '',
+                        path: p.path,
+                        unityStreamingAssetsPath: typeof p.unityStreamingAssetsPath === 'string' ? p.unityStreamingAssetsPath : ''
+                    }))
+                : [];
+            return { projects };
+        } catch(err) {
+            console.error('Failed to read project meta file:', err);
+            return { projects: [] };
+        }
+    }
+    async function writeProjectMeta(meta: ProjectMeta): Promise<void> {
+        const path = await getProjectMetaPath();
+        await writeTextFile(path, JSON.stringify(meta, null, 2));
+    }
+    /** Adds a reference or updates the name of an existing one */
+    async function addProjectReference(name: string, path: string): Promise<void> {
+        const meta = await readProjectMeta();
+        const existing = meta.projects.find(p => isSamePath(p.path, path));
+        if(existing) {
+            existing.name = name;
+        } else {
+            meta.projects.push({ name, path });
+        }
+        await writeProjectMeta(meta);
+    }
+    async function updateProjectReference(oldPath: string, newPath: string, name: string): Promise<void> {
+        const meta = await readProjectMeta();
+        const old = meta.projects.find(p => isSamePath(p.path, oldPath));
+        meta.projects = meta.projects.filter(p => !isSamePath(p.path, oldPath) && !isSamePath(p.path, newPath));
+        meta.projects.push({ name, path: newPath, unityStreamingAssetsPath: old?.unityStreamingAssetsPath ?? '' });
+        await writeProjectMeta(meta);
+    }
+    async function removeProjectReference(path: string): Promise<void> {
+        const meta = await readProjectMeta();
+        meta.projects = meta.projects.filter(p => !isSamePath(p.path, path));
+        await writeProjectMeta(meta);
     }
 
-    async function isProjectNameTaken(name: string, ignorePath?: string): Promise<boolean> {
-        const projects = await getProjects();
-        const lower = name.toLowerCase();
-        return projects.some(p => p.path !== ignorePath && p.name.toLowerCase() === lower);
+    /** Loads the local settings of a referenced project into the app store */
+    async function loadLocalProjectSettings(path: string): Promise<void> {
+        const meta = await readProjectMeta();
+        const reference = meta.projects.find(p => isSamePath(p.path, path));
+        appStore.unityStreamingAssetsPath = reference?.unityStreamingAssetsPath ?? '';
+    }
+    /** Sets the local StreamingAssets path of the current project. Only affects this machine. (native only) */
+    async function setUnityStreamingAssetsPath(value: string): Promise<boolean> {
+        if(!appStore.isNativeApp || !appStore.currentProjectPath) return false;
+
+        try {
+            const meta = await readProjectMeta();
+            let reference = meta.projects.find(p => isSamePath(p.path, appStore.currentProjectPath));
+            if(!reference) {
+                reference = { name: contentStore.projectTitle, path: appStore.currentProjectPath };
+                meta.projects.push(reference);
+            }
+            reference.unityStreamingAssetsPath = value;
+            await writeProjectMeta(meta);
+
+            appStore.unityStreamingAssetsPath = value;
+            return true;
+        } catch(err) {
+            console.error('Failed to save StreamingAssets path:', err);
+            displayError(`Could not save the StreamingAssets path: ${err}`);
+            return false;
+        }
+    }
+
+    async function getProjects(): Promise<ProjectFileEntry[]> {
+        if(!appStore.isNativeApp) return [];
+        const meta = await readProjectMeta();
+
+        return await Promise.all(meta.projects.map(async (p) => {
+            let fileExists = false;
+            try {
+                fileExists = await exists(p.path);
+            } catch(err) {
+                console.error(`Could not check project path ${p.path}:`, err);
+            }
+            return { name: p.name, path: p.path, exists: fileExists };
+        }));
     }
 
     async function removeOldProjectFileIfExistsUnity(): Promise<void> {
@@ -144,6 +232,8 @@ export function useProjectHandler() {
             contentStore.projectAuthor = project.projectAuthor ?? fallbackAuthor;
 
             contentStore.settings = project.settings ?? structuredClone(defaultSettings);
+            // the StreamingAssets path is a local setting (project_meta.json), keep it out of the shared file
+            delete (contentStore.settings as any).unityStreamingAssetsPath;
             contentStore.meta = project.meta ?? {
                 createdAt: new Date(Date.now()).toLocaleDateString(),
                 lastEdited: new Date(Date.now()).toLocaleDateString(),
@@ -175,6 +265,7 @@ export function useProjectHandler() {
         loadProjectDataToStore(null, '', '');
         appStore.projectLoaded = false;
         appStore.currentProjectPath = '';
+        appStore.unityStreamingAssetsPath = '';
     }
 
     //* PROJECT HANDLING
@@ -200,14 +291,14 @@ export function useProjectHandler() {
 
         displaySuccess(`Successfully exported & downloaded project ${contentStore.projectTitle}`);
     }
-    async function importProject(project: any): Promise<boolean> {
-        
-        if(appStore.isNativeApp) {
-            const path = await getProjectPath(project.projectTitle ?? 'My project');
-            if(await fileExists(path)) {
-                displayError(`A project '${project.projectTitle ?? 'My project'}' already exists at ${path}`);
-                return false;
-            }
+    /**
+     * Imports a project. In the native app the file stays where it is and is only referenced by its path.
+     * @param path path of the imported file (native only)
+     */
+    async function importProject(project: any, path?: string): Promise<boolean> {
+        if(appStore.isNativeApp && (!path || path.length <= 0)) {
+            displayError('Could not import project: No file path given');
+            return false;
         }
 
         const res = loadProjectDataToStore(project, 'My project', 'Default author');
@@ -216,20 +307,38 @@ export function useProjectHandler() {
             return false;
         }
 
-        if(appStore.isNativeApp) {
-            // also directly create a file
-            const path = await getProjectPath(project.projectTitle ?? 'My project');
+        if(appStore.isNativeApp && path) {
             appStore.currentProjectPath = path;
-            await saveCurrentProject(path);
+            try {
+                await addProjectReference(contentStore.projectTitle, path);
+                await loadLocalProjectSettings(path);
+            } catch(err) {
+                console.error('Failed to add project reference:', err);
+                displayError(`The project was opened, but could not be added to the project list: ${err}`);
+            }
         }
         return true;
     }
-    async function createProject(title: string, author: string): Promise<boolean> {
-        
+    /**
+     * Creates a new project.
+     * @param directory folder the project file is saved to (native only)
+     */
+    async function createProject(title: string, author: string, directory?: string): Promise<boolean> {
+        let path = '';
+
         if(appStore.isNativeApp) {
-            const path = await getProjectPath(title);
+            if(!directory || directory.length <= 0) {
+                displayError('Please choose a directory for your project');
+                return false;
+            }
+            if(!await fileExists(directory)) {
+                displayError(`The directory ${directory} does not exist`);
+                return false;
+            }
+
+            path = await getProjectPath(directory, title);
             if(await fileExists(path)) {
-                displayError(`A project '${title}' already exists at ${path}`);
+                displayError(`A file '${title}.json' already exists at ${path}`);
                 return false;
             }
         }
@@ -241,10 +350,11 @@ export function useProjectHandler() {
         }
 
         if(appStore.isNativeApp) {
-            // also directly create a file
-            const path = await getProjectPath(title);
+            // also directly create the file and reference it
             appStore.currentProjectPath = path;
-            await saveCurrentProject(path);
+            appStore.unityStreamingAssetsPath = '';
+            if(!await saveCurrentProject(path)) return false;
+            await addProjectReference(title, path);
         }
 
         return true;
@@ -270,15 +380,16 @@ export function useProjectHandler() {
         let newPath = oldPath;
 
         try {
-            newPath = await getProjectPath(newTitle);
+            // rename the file in place, keeping it in its current directory
+            newPath = await getProjectPath(await dirname(oldPath), newTitle);
 
             if(newPath !== oldPath) {
-                if(await isProjectNameTaken(newTitle, oldPath)) {
-                    displayError(`Could not rename project: A project named '${newTitle}' already exists`);
+                // a case-only rename points to the same file, which then "exists" already
+                if(!isSamePath(newPath, oldPath) && await fileExists(newPath)) {
+                    displayError(`Could not rename project: A file '${newTitle}.json' already exists at ${newPath}`);
                     return false;
                 }
 
-                
                 if(oldPath && await fileExists(oldPath)) {
                     await rename(oldPath, newPath);
                     renamedOnDisk = true;
@@ -293,6 +404,7 @@ export function useProjectHandler() {
             if(!await saveCurrentProject(newPath)) {
                 throw new Error('The project file could not be written');
             }
+            await updateProjectReference(oldPath, newPath, newTitle);
 
             displaySuccess(`Successfully renamed project to '${newTitle}'`);
             return true;
@@ -339,11 +451,16 @@ export function useProjectHandler() {
         }
     }
 
-    async function deleteProject(projectName: string): Promise<boolean> {
-        
+    /**
+     * Deletes a project. In the native app this removes the file from disk and its reference from the project list.
+     * In the web app this only unloads the current project.
+     */
+    async function deleteProject(path: string): Promise<boolean> {
+        const projectName = contentStore.projectTitle;
+
         if(!appStore.isNativeApp) {
-            if(!appStore.projectLoaded || contentStore.projectTitle !== projectName) {
-                displayError(`Could not delete project '${projectName}': It is not currently open`);
+            if(!appStore.projectLoaded) {
+                displayError(`Could not delete project: No project is currently open`);
                 return false;
             }
 
@@ -353,30 +470,45 @@ export function useProjectHandler() {
         }
 
         try {
-            const projects = await getProjects();
-            const entry = projects.find(p => p.name === projectName);
-            if(!entry) {
-                displayError(`Could not delete project '${projectName}': The project file was not found`);
-                return false;
+            if(await fileExists(path)) {
+                await remove(path);
             }
+            await removeProjectReference(path);
 
-            await remove(entry.path);
-
-            if(appStore.currentProjectPath === entry.path) {
+            if(isSamePath(appStore.currentProjectPath, path)) {
                 unloadProject();
             }
 
-            displaySuccess(`Successfully deleted project '${projectName}'`);
+            displaySuccess(`Successfully deleted project file ${path}`);
             return true;
         } catch(err) {
             console.error('Failed to delete project:', err);
-            displayError(`An error occurred deleting project '${projectName}': ${err}`);
+            displayError(`An error occurred deleting project file ${path}: ${err}`);
+            return false;
+        }
+    }
+    /** Removes a project from the project list. The file itself stays untouched. (native only) */
+    async function removeProjectFromList(path: string): Promise<boolean> {
+        if(!appStore.isNativeApp) return false;
+
+        try {
+            await removeProjectReference(path);
+            displaySuccess(`Removed ${path} from the project list. The file was not deleted`);
+            return true;
+        } catch(err) {
+            console.error('Failed to remove project reference:', err);
+            displayError(`An error occurred removing ${path} from the project list: ${err}`);
             return false;
         }
     }
     async function openProject(path: string): Promise<boolean> {
         if(!appStore.isNativeApp) return false;
         try {
+            if(!await fileExists(path)) {
+                displayError(`Could not open project: The file ${path} does not exist anymore`);
+                return false;
+            }
+
             const json = await readTextFile(path);
             const data = JSON.parse(json);
 
@@ -388,6 +520,10 @@ export function useProjectHandler() {
 
             displaySuccess(`Successfully opened project ${data.projectTitle}`);
             appStore.currentProjectPath = path;
+
+            // keep the listed name in sync with the file
+            await addProjectReference(contentStore.projectTitle, path);
+            await loadLocalProjectSettings(path);
             return true;
         } catch(err) {
             displayError(`An error occurred loading from ${path}: ${err}`);
@@ -490,6 +626,8 @@ export function useProjectHandler() {
         createProject,
         renameCurrentProject,
         deleteProject,
+        removeProjectFromList,
+        setUnityStreamingAssetsPath,
         saveCurrentProject,
         openProjectInExplorer,
         unloadProject,

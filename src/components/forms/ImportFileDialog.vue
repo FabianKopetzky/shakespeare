@@ -3,13 +3,19 @@ import { ref, watch } from "vue";
 import { useProjectHandler } from "../../composables/projectHandler";
 import { useWidget } from "../../composables/widget";
 import { useRouter } from "vue-router";
+import { storeToRefs } from "pinia";
+import { useAppStore } from "../../stores/app";
+import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
+import { readTextFile } from "@tauri-apps/plugin-fs";
 
 const router = useRouter();
 
 const open = defineModel<boolean>("open", { default: false });
 const uploadedFile = ref<File | null>(null);
 const json = ref<any>(undefined);
+const selectedPath = ref<string>("");
 
+const { isNativeApp } = storeToRefs(useAppStore());
 const { importProject } = useProjectHandler();
 const { displayError, displaySuccess } = useWidget();
 
@@ -19,7 +25,10 @@ async function onConfirm() {
     return;
   }
 
-  const res = await importProject(json.value);
+  const res = await importProject(
+    json.value,
+    isNativeApp.value ? selectedPath.value : undefined,
+  );
   if (!res) return;
 
   displaySuccess(`Successfully imported project ${json.value.projectTitle}`);
@@ -42,9 +51,29 @@ async function handleFileUpload(file: File | null): Promise<void> {
   }
 }
 
+async function pickNativeFile(): Promise<void> {
+  const path = await openFileDialog({
+    multiple: false,
+    directory: false,
+    filters: [{ name: "Project file", extensions: ["json"] }],
+  });
+  if (!path) return;
+
+  try {
+    json.value = JSON.parse(await readTextFile(path));
+    selectedPath.value = path;
+  } catch (err) {
+    console.error(`Error importing project: ${err}`);
+    json.value = undefined;
+    selectedPath.value = "";
+    displayError("An error occurred reading your project file");
+  }
+}
+
 watch(open, (isOpen) => {
   if (isOpen) {
     json.value = undefined;
+    selectedPath.value = "";
   }
 });
 </script>
@@ -52,7 +81,22 @@ watch(open, (isOpen) => {
 <template>
   <UModal v-model:open="open" title="Import project">
     <template #body>
+      <div v-if="isNativeApp" class="flex flex-col gap-3">
+        <div class="flex flex-row gap-2 items-center w-full">
+          <UInput
+            class="w-full"
+            readonly
+            :model-value="selectedPath"
+            placeholder="No file selected" />
+          <UButton
+            icon="material-symbols:folder-open-sharp"
+            color="secondary"
+            variant="soft"
+            @click="pickNativeFile" />
+        </div>
+      </div>
       <UFileUpload
+        v-else
         icon="mdi:import"
         type="file"
         accept=".json,application/json"
