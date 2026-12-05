@@ -123,6 +123,7 @@ export default defineConfig({
           modal: {
             slots: {
               content: 'rounded-none! border-none!',
+              body: 'wrap-anywhere',
               title: 'text-default!',
               overlay: 'bg-black/60!'
             }

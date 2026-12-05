@@ -19,11 +19,11 @@
             class="mt-4 h-100 overflow-y-scroll flex flex-col justify-start gap-2 w-full">
             <ProjectItem
               v-for="project in filteredProjects"
-              :key="project.name"
+              :key="project.path"
               :project="project"
-              :deletable="project.path !== currentProjectPath"
-              :openable="project.path !== currentProjectPath"
+              :is-current="project.path === currentProjectPath"
               @delete="deleteProjectFromList"
+              @remove="removeProjectReference"
               @open="openProjectFromList" />
           </div>
           <div
@@ -37,9 +37,14 @@
         </div>
         <div v-else>
           <div
-            class="h-100 flex flex-col flex-1 self-center items-center justify-center text-muted">
-            <UIcon name="mingcute:empty-box-fill" class="w-12 h-12" />
-            <span>You currently do not have any projects</span>
+            class="h-100 flex flex-col flex-1 self-center items-center justify-center gap-4 text-center">
+            <UIcon name="mdi:import" class="w-12 h-12 text-muted" />
+            <p class="text-muted max-w-100">
+              Already have a project file? Import it to add it to your list.
+            </p>
+            <UButton icon="mdi:import" @click="openImportDialog"
+              >Import project</UButton
+            >
           </div>
         </div>
       </div>
@@ -50,6 +55,7 @@
       </div>
     </template>
   </UModal>
+  <ImportFileDialog v-model:open="importDialogOpen" />
 </template>
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
@@ -58,33 +64,50 @@ import { computed, ref, watch } from "vue";
 import { useProjectHandler } from "../../composables/projectHandler";
 import type { ProjectFileEntry } from "../../composables/projectHandler";
 import ProjectItem from "./ProjectItem.vue";
+import ImportFileDialog from "./ImportFileDialog.vue";
 import { useRouter } from "vue-router";
 
 const { isNativeApp, currentProjectPath } = storeToRefs(useAppStore());
-const { deleteProject, openProject } = useProjectHandler();
+const { deleteProject, removeProjectFromList, openProject, getProjects } =
+  useProjectHandler();
 
 const open = defineModel<boolean>("open", { default: false });
-const { getProjects } = useProjectHandler();
 
 const projects = ref<ProjectFileEntry[]>([]);
 const currentSearch = ref<string>("");
+const importDialogOpen = ref<boolean>(false);
+
+function openImportDialog(): void {
+  open.value = false;
+  importDialogOpen.value = true;
+}
 
 const router = useRouter();
 
 const filteredProjects = computed<ProjectFileEntry[]>(() => {
-  return projects.value.filter((p) =>
-    p?.name.toLowerCase().includes(currentSearch.value.toLowerCase()),
+  return projects.value.filter(
+    (p) =>
+      p?.name.toLowerCase().includes(currentSearch.value.toLowerCase()) ||
+      p?.path.toLowerCase().includes(currentSearch.value.toLowerCase()),
   );
 });
 
-async function deleteProjectFromList(projectName: string): Promise<void> {
-  const res = await deleteProject(projectName);
+async function deleteProjectFromList(projectPath: string): Promise<void> {
+  const res = await deleteProject(projectPath);
+  if (res) await regenerateProjects();
+}
+async function removeProjectReference(projectPath: string): Promise<void> {
+  const res = await removeProjectFromList(projectPath);
   if (res) await regenerateProjects();
 }
 async function openProjectFromList(projectPath: string): Promise<void> {
   const res = await openProject(projectPath);
-  if (res) router.push("/");
-  open.value = false;
+  if (res) {
+    router.push("/");
+    open.value = false;
+  } else {
+    await regenerateProjects();
+  }
 }
 
 watch(open, async (isOpen) => {

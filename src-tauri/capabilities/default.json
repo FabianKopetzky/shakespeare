@@ -20,6 +20,20 @@
     "store:default",
     "dialog:default",
     "fs:scope-app-recursive",
+    "fs:allow-exists",
+    "fs:allow-read-text-file",
+    "fs:allow-write-text-file",
+    "fs:allow-rename",
+    "fs:allow-remove",
+    "fs:allow-mkdir",
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        {
+          "path": "**"
+        }
+      ]
+    },
     "shell:allow-open",
     "opener:default"
   ]

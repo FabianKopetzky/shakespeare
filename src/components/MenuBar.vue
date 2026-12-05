@@ -37,10 +37,10 @@ const {
 const projects = ref<ProjectFileEntry[]>([]);
 const projectItems = computed(() => {
   return projects.value.map((p) => ({
-    label: p.name,
-    onSelect: () => {
-      openProject(p.path);
-      router.push("/");
+    label: p.exists ? p.name : `${p.name} (missing)`,
+    disabled: !p.exists,
+    onSelect: async () => {
+      if (await openProject(p.path)) router.push("/");
     },
   }));
 });
