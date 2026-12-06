@@ -69,15 +69,15 @@ async function deleteEvent(name: string) {
     <div class="flex flex-col sm:flex-row gap-2 justify-between mb-12">
       <div
         class="flex flex-row gap-2 items-center justify-between sm:justify-start">
-        <h2>Events</h2>
+        <h2>{{ $t("events.title") }}</h2>
         <Help
-          title="Events"
-          messageHtml="<p>Events can be used to <span class='text-primary'>execute your own logic in your C# code</span>. You can define an event signature here in Shakespeare and <span class='text-primary'>invoke events from event nodes</span> in your stories. In Unity, you can subscribe to events via their name and attach your own listeners to execute custom logic, such as <span class='text-primary'>starting quests, adding items or opening menus</span>.</p>" />
+          :title="$t('events.title')"
+          :messageHtml="$t('events.help')" />
       </div>
       <UButton
         icon="material-symbols:add-box-sharp"
         @click="addEventModalOpen = true"
-        >New Event</UButton
+        >{{ $t("events.new") }}</UButton
       >
     </div>
 
@@ -89,7 +89,7 @@ async function deleteEvent(name: string) {
     <template v-else>
       <div class="flex flex-col items-center justify-center text-muted">
         <UIcon name="mingcute:empty-box-fill" class="w-12 h-12" />
-        <span>No events defined</span>
+        <span>{{ $t("events.empty") }}</span>
       </div>
     </template>
 

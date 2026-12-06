@@ -5,17 +5,17 @@
     class="w-[40vw] min-w-100 max-w-none">
     <template #header>
       <SlideoverHeader
-        title="Edit event node"
+        :title="t('eventEditor.title')"
         @close="close"
         :save-content="save" />
     </template>
     <template #body>
       <div class="h-full">
-        <SlideoverSection label="Properties" />
+        <SlideoverSection :label="t('nodeEditor.properties')" />
         <UFormField
           class="w-full"
-          label="Event"
-          help="The event that will be invoked by this node.">
+          :label="t('eventEditor.event')"
+          :help="t('eventEditor.eventHelp')">
           <div class="flex flex-row gap-2 w-full">
             <USelectMenu
               class="w-full flex-1"
@@ -24,19 +24,19 @@
               :items="eventOptions"
               value-key="value"
               label-key="label"
-              placeholder="Select an event" />
+              :placeholder="t('eventEditor.selectEvent')" />
             <UButton
               color="neutral"
               variant="outline"
               icon="material-symbols:add-box-sharp"
               @click="createEventModalOpen = true">
-              New
+              {{ t("common.new") }}
             </UButton>
           </div>
         </UFormField>
 
         <div v-if="selectedEvent" class="mt-8">
-          <SlideoverSection label="Event" />
+          <SlideoverSection :label="t('eventEditor.event')" />
           <div
             class="bg-muted mt-2 p-4 rounded-none border-accented border flex flex-col justify-start items-start">
             <div
@@ -46,11 +46,8 @@
               <span class="font-semibold"
                 >{{ selectedEvent.name }}
                 <span class="font-medium text-dimmed"
-                  >({{ selectedEvent.params.length }}
-                  {{
-                    selectedEvent.params.length === 1
-                      ? "parameter"
-                      : "parameters"
+                  >({{
+                    t("eventEditor.paramCount", selectedEvent.params.length)
                   }})</span
                 ></span
               >
@@ -77,13 +74,13 @@
                     :color="arg.kind === 'literal' ? 'primary' : 'neutral'"
                     :variant="arg.kind === 'literal' ? 'solid' : 'outline'"
                     @click="setArgKind(arg, 'literal')">
-                    Literal
+                    {{ t("computed.args.literal") }}
                   </UButton>
                   <UButton
                     :color="arg.kind === 'variable' ? 'primary' : 'neutral'"
                     :variant="arg.kind === 'variable' ? 'solid' : 'outline'"
                     @click="setArgKind(arg, 'variable')">
-                    Variable
+                    {{ t("computed.args.variable") }}
                   </UButton>
                 </div>
               </div>
@@ -115,11 +112,13 @@
                   :items="variableOptionsFor(paramType(arg.name)!)"
                   value-key="value"
                   label-key="label"
-                  placeholder="Select a variable" />
+                  :placeholder="t('computed.args.selectVariable')" />
                 <span v-else class="text-sm text-dimmed">
-                  No variables of type "{{
-                    typeMeta[paramType(arg.name)!].label
-                  }}" available
+                  {{
+                    t("computed.args.noVariables", {
+                      type: typeMeta[paramType(arg.name)!].label,
+                    })
+                  }}
                 </span>
               </template>
             </div>
@@ -148,6 +147,9 @@ import { useContentStore } from "../../../stores/content.ts";
 import { useWidget } from "../../../composables/widget.ts";
 import { useConditionUtils } from "../../../utils/conditionUtils.ts";
 import EventInput from "../../forms/EventInput.vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const { displayError } = useWidget();
 const { storyNodes, storyVariables, events } = useContentStore();
@@ -258,14 +260,12 @@ watch(isOpen, (open) => {
 function save(): boolean {
   const targetNode: AnyStoryNode = storyNodes[props.eventNodeId];
   if (!targetNode) {
-    displayError(
-      `An error occurred: Node "${props.eventNodeId}" does not exist (anymore)`,
-    );
+    displayError(t("nodeEditor.errors.nodeMissing", { id: props.eventNodeId }));
     return false;
   }
 
   if (!eventName.value) {
-    displayError("No event selected");
+    displayError(t("eventEditor.errors.noEvent"));
     return false;
   }
 
@@ -276,12 +276,12 @@ function save(): boolean {
         type === "Integer" &&
         (arg.value === "" || isNaN(Number(arg.value)))
       ) {
-        displayError(`Parameter "${arg.name}" must be a valid number`);
+        displayError(t("computed.args.errors.notNumber", { param: arg.name }));
         return false;
       }
     } else {
       if (!arg.value || arg.value === "") {
-        displayError(`No variable selected for parameter "${arg.name}"`);
+        displayError(t("computed.args.errors.noVariable", { param: arg.name }));
         return false;
       }
     }

@@ -202,8 +202,13 @@ export type TextColor = {
 
 //* SETTINGS
 
+export type EditorLanguage = {
+  code: string,
+  label: string,
+  icon: string
+}
+
 export type Preferences = {
-  unityStreamingAssetsPath: string,
   compileTextColors: boolean,
   warnBeforeDiscarding: boolean,
   warnBeforeClosing: boolean,

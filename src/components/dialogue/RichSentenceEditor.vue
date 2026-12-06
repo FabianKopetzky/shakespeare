@@ -4,7 +4,7 @@
       v-if="viewMode === 'edit'"
       class="flex flex-row items-start justify-between mb-2 h-7 shrink-0">
       <div class="flex flex-row gap-2 items-start">
-        <UTooltip text="Wrap selection in <b></b>">
+        <UTooltip :text="t('richEditor.wrap', { tag: '<b></b>' })">
           <UButton
             icon="material-symbols:format-bold"
             variant="ghost"
@@ -13,7 +13,7 @@
             @mousedown.prevent
             @click="applyBold" />
         </UTooltip>
-        <UTooltip text="Wrap selection in <i></i>">
+        <UTooltip :text="t('richEditor.wrap', { tag: '<i></i>' })">
           <UButton
             icon="material-symbols:format-italic"
             variant="ghost"
@@ -24,7 +24,7 @@
         </UTooltip>
 
         <UPopover>
-          <UTooltip text="Wrap selection in <color=#hex></color>">
+          <UTooltip :text="t('richEditor.wrap', { tag: '<color=#hex></color>' })">
             <UButton
               icon="material-symbols:format-color-text"
               variant="ghost"
@@ -37,7 +37,7 @@
               <div v-if="colors.length > 0" class="flex flex-wrap gap-2">
                 <UTooltip
                   v-for="swatch in colors"
-                  :text="`Apply ${swatch.name}`"
+                  :text="t('richEditor.applySwatch', { color: swatch.name })"
                   :delayDuration="50"
                   :content="{
                     side: 'top',
@@ -57,7 +57,7 @@
                 block
                 @mousedown.prevent
                 @click="applyColor(pendingColor, false)"
-                >Apply color</UButton
+                >{{ t("richEditor.applyColor") }}</UButton
               >
             </div>
           </template>
@@ -79,7 +79,7 @@
       <UTextarea
         ref="textareaComponentRef"
         :value="modelValue"
-        :placeholder="placeholder"
+        :placeholder="placeholderText"
         rows="3"
         autoresize
         class="w-full resize-none flex-1 min-h-full"
@@ -113,7 +113,9 @@
         class="text-xs text-error mt-1 shrink-0">
         {{ liveWarnings[0]
         }}<span v-if="liveWarnings.length > 1" class="text-xs text-error">
-          (+{{ liveWarnings.length - 1 }} more)</span
+          {{
+            t("richEditor.moreWarnings", { n: liveWarnings.length - 1 })
+          }}</span
         >
       </p>
     </div>
@@ -141,6 +143,9 @@ import { useWidget } from "../../composables/widget.ts";
 import { parseContent, validateContent } from "../../utils/dialogueContent";
 import { getCaretCoordinates } from "../../utils/caretCoordinates";
 import ContentNodeRenderer from "./ContentNodeRenderer.vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const HEX_PATTERN = /^#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/;
 
@@ -166,8 +171,6 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   computedProperties: () => [],
   colors: () => [],
-  placeholder:
-    "Type your text here, type {{ to enter variables and type {{ c: to type computed properties",
   canMoveUp: true,
   canMoveDown: true,
   extraMenuItems: () => [],
@@ -181,6 +184,13 @@ const emit = defineEmits<{
 }>();
 
 const { displayError } = useWidget();
+
+// default placeholder from en.json; braces are passed as values since they are message syntax
+const placeholderText = computed(
+  () =>
+    props.placeholder ??
+    t("richEditor.placeholder", { variable: "{{", computed: "{{ c:" }),
+);
 
 const textareaComponentRef = ref<{
   textareaRef: HTMLTextAreaElement | null;
@@ -204,13 +214,13 @@ const actionMenuItems = computed<SentenceActionMenuItem[][]>(() => {
   const groups: SentenceActionMenuItem[][] = [
     [
       {
-        label: "Move up",
+        label: t("richEditor.moveUp"),
         icon: "material-symbols:arrow-upward",
         disabled: !props.canMoveUp,
         onSelect: () => emit("move-up"),
       },
       {
-        label: "Move down",
+        label: t("richEditor.moveDown"),
         icon: "material-symbols:arrow-downward",
         disabled: !props.canMoveDown,
         onSelect: () => emit("move-down"),
@@ -224,7 +234,7 @@ const actionMenuItems = computed<SentenceActionMenuItem[][]>(() => {
 
   groups.push([
     {
-      label: "Remove",
+      label: t("richEditor.remove"),
       icon: "material-symbols:delete-outline-sharp",
       color: "error",
       onSelect: () => emit("remove"),
@@ -244,7 +254,7 @@ function wrapSelection(before: string, after: string) {
   const start = el.selectionStart;
   const end = el.selectionEnd;
   if (start === end) {
-    displayError("Select some text first.");
+    displayError(t("richEditor.errors.noSelection"));
     return;
   }
   const value = props.modelValue ?? "";
@@ -281,10 +291,10 @@ function applyItalic() {
 }
 function applyColor(value: string, isVariable: boolean) {
   if (isVariable && !props.colors?.find((c) => c.name === value)) {
-    displayError(`Text color ${value} does not exist.`);
+    displayError(t("richEditor.errors.unknownColor", { color: value }));
     return;
   } else if (!isVariable && !HEX_PATTERN.test(value)) {
-    displayError("Invalid color value.");
+    displayError(t("richEditor.errors.invalidColor"));
     return;
   }
   wrapSelection(`<color=${value}>`, "</color>");

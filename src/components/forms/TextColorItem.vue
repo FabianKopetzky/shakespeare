@@ -61,9 +61,11 @@ function confirmDelete(): void {
 
   <ConfirmDialog
     v-model:open="showDeleteConfirm"
-    title="Delete text color"
-    :description="`Are you sure you want to delete '${props.color.name}'? All references of this color will be replaced by the hex value. This cannot be undone.`"
-    confirm-label="Delete"
+    :title="$t('textColors.deleteConfirm.title')"
+    :description="
+      $t('textColors.deleteConfirm.description', { color: props.color.name })
+    "
+    :confirm-label="$t('common.delete')"
     color="error"
     icon="material-symbols:delete-outline-sharp"
     @confirm="confirmDelete" />

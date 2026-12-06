@@ -3,6 +3,9 @@ import { onMounted, ref, watch } from "vue";
 import type { FormMode, TextColor } from "../../types/schema";
 import { useWidget } from "../../composables/widget";
 import { useContentStore } from "../../stores/content";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 interface Props {
   mode: FormMode;
@@ -47,25 +50,23 @@ watch(open, (isOpen) => {
 
 function submit() {
   if (!colorName.value || colorName.value.length <= 0) {
-    displayError("Color name cannot be empty!");
+    displayError(t("textColors.errors.nameEmpty"));
     return;
   }
   if (colorName.value.length >= 20) {
-    displayError("Variable name cannot be larger than 19 characters");
+    displayError(t("textColors.errors.nameTooLong", { max: 19 }));
     return;
   }
   if (!NAME_PATTERN.test(colorName.value)) {
-    displayError(
-      "Color name can only contain letters and numbers, and must start with a letter!",
-    );
+    displayError(t("textColors.errors.nameInvalid"));
     return;
   }
   if (!colorHex.value || colorHex.value.length <= 0) {
-    displayError("Hex value cannot be empty!");
+    displayError(t("textColors.errors.hexEmpty"));
     return;
   }
   if (!HEX_PATTERN.test(colorHex.value)) {
-    displayError("Hex value must be a valid hex color, e.g. #A1B2C3 or #FFF!");
+    displayError(t("textColors.errors.hexInvalid"));
     return;
   }
 
@@ -73,7 +74,7 @@ function submit() {
     props.mode === "Create" &&
     textColors.find((c) => c.name == colorName.value)
   ) {
-    displayError("A text color with this name already exists!");
+    displayError(t("textColors.errors.duplicate"));
     return;
   }
 
@@ -94,13 +95,17 @@ function clear() {
 <template>
   <UModal
     v-model:open="open"
-    :title="props.mode === 'Create' ? 'Add text color' : 'Edit text color'">
+    :title="
+      props.mode === 'Create'
+        ? t('textColors.addTitle')
+        : t('textColors.editTitle')
+    ">
     <template #body>
       <div class="flex flex-col gap-4 items-start">
         <UFormField
           class="w-full"
-          label="Color Name"
-          help="Unique identifier of the color.">
+          :label="t('textColors.name')"
+          :help="t('textColors.nameHelp')">
           <UInput
             class="w-full"
             :disabled="props.mode !== 'Create'"
@@ -133,10 +138,10 @@ function clear() {
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="open = false">
-          Cancel
+          {{ $t("common.cancel") }}
         </UButton>
         <UButton @click="submit">{{
-          props.mode === "Create" ? "Add" : "Update"
+          props.mode === "Create" ? $t("common.add") : $t("common.update")
         }}</UButton>
       </div>
     </template>

@@ -1,5 +1,6 @@
 import type { AnyStoryNode, StoryNode, BranchNode, ConditionNode, RandomNode, OperationNode, EventNode, SwitchNode } from "../types/schema";
 import { useConditionUtils } from "../utils/conditionUtils";
+import { t } from "../i18n";
 
 const { conditionToString, operationToString, eventInvokationToString } = useConditionUtils();
 
@@ -44,7 +45,7 @@ export function useNodeRegistry() {
 
 registerNodeType<StoryNode>({
   type: "story",
-  label: "Dialogue",
+  get label() { return t("nodes.story.label"); },
   color: "#61A8CC",
   icon: 'material-symbols:forum-sharp',
   createDefault: (id, position) => ({
@@ -54,8 +55,8 @@ registerNodeType<StoryNode>({
     dialogueId: "",
     targetId: null,
   }),
-  getTitle: (node) => node.dialogueId ? `Plays dialogue '${node.dialogueId}'` : "No dialogue selected",
-  getOutputs: () => [{ id: "out", label: 'On Finish' }],
+  getTitle: (node) => node.dialogueId ? t("nodes.story.title", { dialogue: node.dialogueId }) : t("nodes.story.empty"),
+  getOutputs: () => [{ id: "out", label: t("nodes.outputs.onFinish") }],
   getTargetId: (node) => node.targetId,
   setTargetId: (node, _handleId, targetId) => {
     node.targetId = targetId;
@@ -64,7 +65,7 @@ registerNodeType<StoryNode>({
 
 registerNodeType<BranchNode>({
   type: "branch",
-  label: "Branch",
+  get label() { return t("nodes.branch.label"); },
   color: "#E0975C",
   icon: 'material-symbols:arrow-split',
   createDefault: (id, position) => ({
@@ -74,13 +75,11 @@ registerNodeType<BranchNode>({
     branches: []
   }),
   getTitle: (node) =>
-    node.branches.length === 1
-      ? "1 choice"
-      : `${node.branches.length} choices`,
+    t("nodes.branch.title", node.branches.length),
   getOutputs: (node) =>
     node.branches.map((branch, index) => ({
       id: branch.id,
-      label: `Branch ${index + 1}${branch.condition ? ' (?)' : ''}`,
+      label: `${t("nodes.branch.output", { index: index + 1 })}${branch.condition ? ' (?)' : ''}`,
     } as OutputPin)),
   getTargetId: (node, handleId) =>
     node.branches.find((b) => b.id === handleId)?.targetId ?? null,
@@ -92,7 +91,7 @@ registerNodeType<BranchNode>({
 
 registerNodeType<ConditionNode>({
   type: "condition",
-  label: "Condition",
+  get label() { return t("nodes.condition.label"); },
   color: "#61CC61",
   icon: 'material-symbols:help-center-sharp',
   createDefault: (id, position) => ({
@@ -103,8 +102,8 @@ registerNodeType<ConditionNode>({
     targetIdTrue: null,
     targetIdFalse: null
   }),
-  getTitle: (node) => node.condition ? conditionToString(node.condition) :'No condition assigned',
-  getOutputs: () => [{ id: "true", label: "On True" }, { id: "false", label: "On False" }],
+  getTitle: (node) => node.condition ? conditionToString(node.condition) : t("nodes.condition.empty"),
+  getOutputs: () => [{ id: "true", label: t("nodes.outputs.onTrue") }, { id: "false", label: t("nodes.outputs.onFalse") }],
   getTargetId: (node, handleId) => handleId === 'true' ? node.targetIdTrue : node.targetIdFalse,
   setTargetId: (node, handleId, targetId) => {
     if(handleId === 'true') node.targetIdTrue = targetId;
@@ -115,7 +114,7 @@ registerNodeType<ConditionNode>({
 
 registerNodeType<RandomNode>({
   type: "random",
-  label: "Random",
+  get label() { return t("nodes.random.label"); },
   color: "#A161CC",
   icon: 'famicons:dice-sharp',
   createDefault: (id, position) => ({
@@ -130,7 +129,7 @@ registerNodeType<RandomNode>({
       }
     ]
   }),
-  getTitle: (node) => node.branches.length > 0 ? `Selects one of ${node.branches.length} branches at random` : 'No random branches assigned',
+  getTitle: (node) => node.branches.length > 0 ? t("nodes.random.title", { count: node.branches.length }) : t("nodes.random.empty"),
   getOutputs: (node) => {
       const total = (node.branches ?? []).reduce((sum, b) => sum + (b.weight || 0), 0);
       return node.branches.map((branch) => ({
@@ -147,7 +146,7 @@ registerNodeType<RandomNode>({
 
 registerNodeType<OperationNode>({
   type: "operation",
-  label: "Operation",
+  get label() { return t("nodes.operation.label"); },
   color: "#CC6161",
   icon: 'material-symbols:settings-sharp',
   createDefault: (id, position) => ({
@@ -157,8 +156,8 @@ registerNodeType<OperationNode>({
     operation: null,
     targetId: null,
   }),
-  getTitle: (node) => node.operation ? operationToString(node.operation) : 'No operation set',
-  getOutputs: () => [{ id: "out", label: 'On Finish' }],
+  getTitle: (node) => node.operation ? operationToString(node.operation) : t("nodes.operation.empty"),
+  getOutputs: () => [{ id: "out", label: t("nodes.outputs.onFinish") }],
   getTargetId: (node) => node.targetId,
   setTargetId: (node, _handleId, targetId) => {
     node.targetId = targetId;
@@ -167,7 +166,7 @@ registerNodeType<OperationNode>({
 
 registerNodeType<EventNode>({
   type: "event",
-  label: "Event",
+  get label() { return t("nodes.event.label"); },
   color: "#E2D16C",
   icon: 'ic:sharp-electric-bolt',
   createDefault: (id, position) => ({
@@ -178,8 +177,8 @@ registerNodeType<EventNode>({
     event: null,
     args: []
   }),
-  getTitle: (node) => node.event ? eventInvokationToString(node.event, node.args) : 'No event invokation assigned',
-  getOutputs: () => [{ id: "out", label: 'On Finish' }],
+  getTitle: (node) => node.event ? eventInvokationToString(node.event, node.args) : t("nodes.event.empty"),
+  getOutputs: () => [{ id: "out", label: t("nodes.outputs.onFinish") }],
   getTargetId: (node) => node.targetId,
   setTargetId: (node, _handleId, targetId) => {
     node.targetId = targetId;
@@ -188,7 +187,7 @@ registerNodeType<EventNode>({
 
 registerNodeType<SwitchNode>({
   type: "switch",
-  label: "Switch",
+  get label() { return t("nodes.switch.label"); },
   color: "#E06BDC",
   icon: 'carbon:switch',
   createDefault: (id, position) => ({
@@ -205,11 +204,11 @@ registerNodeType<SwitchNode>({
       }
     ]
   }),
-  getTitle: (node) => node.cases.length > 0 ? `Selects the matching case (${node.cases.length} cases)` : 'No cases defined',
+  getTitle: (node) => node.cases.length > 0 ? t("nodes.switch.title", { count: node.cases.length }) : t("nodes.switch.empty"),
   getOutputs: (node) => {
       return node.cases.map((c) => ({
         id: c.id,
-        label: `${c.isDefault ? 'default' : `${c.value.toString().length > 5 ? c.value.toString().substring(0, 5) + '...' : c.value.toString()}`}`,
+        label: `${c.isDefault ? t("nodes.switch.default") : `${c.value.toString().length > 5 ? c.value.toString().substring(0, 5) + '...' : c.value.toString()}`}`,
       } as OutputPin)) },
     getTargetId: (node, handleId) =>
       node.cases.find((c) => c.id === handleId)?.targetId ?? null,

@@ -6,7 +6,7 @@
       <div
         class="flex flex-row gap-4 items-center justify-start mt-8 ml-12 w-full">
         <UButton @click="showCreateNewDialogue = true" color="primary" size="xl"
-          >New Project</UButton
+          >{{ $t("title.newProject") }}</UButton
         >
         <UButton
           v-if="!isNativeApp"
@@ -14,7 +14,7 @@
           variant="soft"
           color="secondary"
           size="xl"
-          >Import Project</UButton
+          >{{ $t("title.importProject") }}</UButton
         >
         <UButton
           v-else
@@ -22,30 +22,30 @@
           color="secondary"
           size="xl"
           @click="projectListOpen = true"
-          >Open Project</UButton
+          >{{ $t("title.openProject") }}</UButton
         >
       </div>
       <div class="flex flex-row gap-4 self-start ml-6 mt-20 w-full">
         <FlipCard
           icon="material-symbols:auto-stories-sharp"
-          title="Create."
-          content="Plan and write interactive stories with an intuitive and easy-to-use story graph."
-          backsideContent="Shakespeare offers a visual story graph where you can drag and drop nodes and connect them with lines to create a story flow - simple, intuitive and easy to maintain." />
+          :title="$t('title.cards.create.title')"
+          :content="$t('title.cards.create.content')"
+          :backsideContent="$t('title.cards.create.back')" />
         <FlipCard
           icon="material-symbols:code-sharp"
-          title="Code."
-          content="Include variables, conditions and events in your story and communicate with your Unity code."
-          backsideContent="No custom unity code is required for basic functionality, but shakespeare allows you to communicate with your unity project in both directions to enable you to build a fully custom story for your game." />
+          :title="$t('title.cards.code.title')"
+          :content="$t('title.cards.code.content')"
+          :backsideContent="$t('title.cards.code.back')" />
         <FlipCard
           icon="material-symbols:build-sharp"
-          title="Compile."
-          content="Import your stories to Unity* and bring them to life with just one click."
-          backsideContent="Shakespeare generates .json files from your stories. The Shakespeare unity package can now read, parse and process the files. It also comes with premade components handling text rendering, branches and logic execution." />
+          :title="$t('title.cards.compile.title')"
+          :content="$t('title.cards.compile.content')"
+          :backsideContent="$t('title.cards.compile.back')" />
       </div>
     </div>
     <div
       class="absolute top-4 right-4 flex flex-row items-center justify-end gap-2">
-      <UTooltip :delayDuration="50" text="Open documentation">
+      <UTooltip :delayDuration="50" :text="$t('title.openDocumentation')">
         <UButton
           @click="
             openLink(
@@ -57,7 +57,7 @@
           class="w-12 aspect-square flex items-center justify-center"
           icon="material-symbols:unknown-document-sharp" />
       </UTooltip>
-      <UTooltip :delayDuration="50" text="Get Unity package">
+      <UTooltip :delayDuration="50" :text="$t('title.getUnityPackage')">
         <UButton
           @click="openLink('https://assetstore.unity.com/packages/slug/412446')"
           variant="soft"
@@ -65,7 +65,7 @@
           class="w-12 aspect-square flex items-center justify-center"
           icon="bi:unity" />
       </UTooltip>
-      <UTooltip :delayDuration="50" text="Download desktop app">
+      <UTooltip :delayDuration="50" :text="$t('title.downloadDesktopApp')">
         <UButton
           v-if="!isNativeApp"
           @click="openLink('https://github.com/FabianKopetzky/shakespeare')"
@@ -77,12 +77,12 @@
     </div>
     <div class="absolute bottom-0 right-0 w-full">
       <p class="text-xs text-muted text-right">
-        *To use imported Shakespeare files in Unity, the Shakespeare Unity
-        package is required. Refer to the documentation for details. • v{{
-          SHAKESPEARE_VERSION
+        {{
+          $t("title.footer", {
+            version: SHAKESPEARE_VERSION,
+            year: new Date(Date.now()).getFullYear(),
+          })
         }}
-        • Copyright © {{ new Date(Date.now()).getFullYear() }} Fabian Kopetzky -
-        all rights reserved
       </p>
     </div>
   </div>

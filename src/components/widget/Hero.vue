@@ -4,7 +4,7 @@
     <div>
       <h1 class="text-8xl select-none hero-header">Shakespeare</h1>
       <p class="text-dimmed font-semibold text-xl select-none">
-        The story editor for Unity.
+        {{ $t("title.tagline") }}
       </p>
     </div>
   </div>

@@ -6,72 +6,78 @@
         <h1>{{ projectTitle }}</h1>
         <div class="max-w-200">
           <span class="self-end text-dimmed text-balance"
-            >Created: {{ meta?.createdAt }} • Edited: {{ meta?.lastEdited }} •
-            Version {{ meta?.version }}</span
+            >{{
+              t("overview.meta", {
+                created: meta?.createdAt ?? "",
+                edited: meta?.lastEdited ?? "",
+                version: meta?.version ?? "",
+              })
+            }}</span
           >
         </div>
       </div>
       <div class="flex flex-row-reverse items-start justify-end gap-2">
         <UButton @click="showExitConfirm = true" color="primary" variant="solid"
-          >Exit project</UButton
+          >{{ t("overview.exitProject") }}</UButton
         >
         <UButton
           v-if="isNativeApp"
           @click="openProjectInExplorer(currentProjectPath)"
           color="secondary"
           variant="soft"
-          >Open location</UButton
+          >{{ t("overview.openLocation") }}</UButton
         >
       </div>
     </div>
     <div class="w-full h-0.5 bg-accented mt-12 mb-6" />
 
-    <PageSection title="Statistics" />
+    <PageSection :title="t('overview.statistics')" />
     <div class="flex flex-row items-start justify-start gap-4 flex-wrap">
       <StatsCard
         icon="material-symbols:forum-sharp"
-        title="Dialogues"
+        :title="t('overview.stats.dialogues')"
         :count="dialogues.length" />
       <StatsCard
         icon="material-symbols:import-contacts-sharp"
-        title="Stories"
+        :title="t('overview.stats.stories')"
         :count="stories.length" />
       <StatsCard
         icon="material-symbols:web-asset-sharp"
-        title="Nodes"
+        :title="t('overview.stats.nodes')"
         :count="Object.keys(storyNodes).length" />
     </div>
     <div class="mt-4 flex flex-row items-start justify-start gap-4 flex-wrap">
       <StatsCard
         icon="material-symbols:translate"
-        title="Languages"
+        :title="t('overview.stats.languages')"
         :count="languages.length" />
       <StatsCard
         icon="material-symbols:code-xml-sharp"
-        title="Variables"
+        :title="t('overview.stats.variables')"
         :count="storyVariables.length" />
       <StatsCard
         icon="material-symbols:colors-sharp"
-        title="Text Colors"
+        :title="t('overview.stats.textColors')"
         :count="textColors.length" />
       <StatsCard
         icon="ic:sharp-electric-bolt"
-        title="Events"
+        :title="t('overview.stats.events')"
         :count="events.length" />
       <StatsCard
         icon="material-symbols:functions"
-        title="Computed"
+        :title="t('overview.stats.computed')"
         :count="computedProperties.length" />
       <StatsCard
         icon="mdi:database-plus"
-        title="Extensions"
+        :title="t('overview.stats.extensions')"
         :count="customFields.length" />
     </div>
-    <PageSection title="Project Management" />
-    <p>
-      Quickly get started with
-      <span class="text-toned">{{ projectTitle }}</span> here:
-    </p>
+    <PageSection :title="t('overview.projectManagement')" />
+    <i18n-t keypath="overview.getStarted" tag="p">
+      <template #project>
+        <span class="text-toned">{{ projectTitle }}</span>
+      </template>
+    </i18n-t>
     <div class="my-4 flex flex-row justify-between gap-4 items-center">
       <div class="flex flex-row items-center justify-start gap-4">
         <UButton
@@ -79,21 +85,21 @@
           icon="material-symbols:edit-sharp"
           color="primary"
           variant="solid"
-          >Edit project</UButton
+          >{{ t("overview.editProject") }}</UButton
         >
         <UButton
           @click="router.push('/export')"
           color="secondary"
           variant="soft"
           icon="material-symbols:code-sharp"
-          >Compile project</UButton
+          >{{ t("overview.compileProject") }}</UButton
         >
         <UButton
           icon="material-symbols:settings-sharp"
           @click="router.push('/settings')"
           color="secondary"
           variant="soft"
-          >Project settings</UButton
+          >{{ t("overview.projectSettings") }}</UButton
         >
       </div>
       <UButton
@@ -102,18 +108,18 @@
         color="error"
         variant="soft"
         icon="material-symbols:delete-outline-sharp"
-        >Delete project</UButton
+        >{{ t("overview.deleteProject") }}</UButton
       >
     </div>
     <div v-if="isNativeApp">
-      <p>or manage your local projects:</p>
+      <p>{{ t("overview.manageLocalProjects") }}</p>
       <UButton
         @click="projectListOpen = true"
         icon="material-symbols:lists-sharp"
         class="mt-4"
         variant="solid"
         color="primary"
-        >Project list</UButton
+        >{{ t("overview.projectList") }}</UButton
       >
     </div>
     <div class="h-12" />
@@ -122,17 +128,23 @@
   <CreateFileDialog v-model:open="editProjectTitleOpen" mode="Update" />
   <ConfirmDialog
     v-model:open="showDeleteConfirm"
-    title="Delete project"
-    :description="`Are you sure you want to delete the project ${projectTitle} by ${projectAuthor}? The project file will be removed from your disk, but already compiled or downloaded files remain untouched. This cannot be undone.`"
-    confirm-label="Delete"
+    :title="t('overview.deleteConfirm.title')"
+    :description="
+      t('overview.deleteConfirm.description', {
+        project: projectTitle,
+        author: projectAuthor,
+        path: currentProjectPath,
+      })
+    "
+    :confirm-label="t('common.delete')"
     color="error"
     icon="material-symbols:delete-outline-sharp"
     @confirm="deleteOpenProject" />
   <ConfirmDialog
     v-model:open="showExitConfirm"
-    title="Exit project"
-    :description="`Are you sure you want to exit ${projectTitle}? Changes in your current project will not be saved. Verify that your current project is saved before exiting it.`"
-    confirm-label="Exit"
+    :title="t('overview.exitConfirm.title')"
+    :description="t('overview.exitConfirm.description', { project: projectTitle })"
+    :confirm-label="t('overview.exitConfirm.confirm')"
     color="primary"
     icon="material-symbols:close"
     @confirm="unloadProject" />
@@ -148,8 +160,10 @@ import { useRouter } from "vue-router";
 import CreateFileDialog from "../forms/CreateFileDialog.vue";
 import { useAppStore } from "../../stores/app.ts";
 import { useProjectHandler } from "../../composables/projectHandler.ts";
+import { useI18n } from "vue-i18n";
 
 const router = useRouter();
+const { t } = useI18n();
 
 const { unloadProject, deleteProject, openProjectInExplorer } =
   useProjectHandler();
@@ -177,24 +191,22 @@ const showExitConfirm = ref<boolean>(false);
 const editProjectTitleOpen = ref<boolean>(false);
 
 async function deleteOpenProject(): Promise<void> {
-  const res = await deleteProject(projectTitle.value);
+  const res = await deleteProject(currentProjectPath.value);
   if (res) router.push("/");
 }
 const greetingMessage = computed<string>(() => {
   const name = projectAuthor.value;
   const hour = new Date().getHours();
 
-  let messages: string[];
-  if (hour >= 4 && hour <= 6)
-    messages = [`Already up, ${name}?`, `Early shift, ${name}?`];
-  else if (hour >= 7 && hour <= 12)
-    messages = [`Good morning, ${name}!`, `Let's get to work, ${name}!`];
-  else if (hour >= 13 && hour <= 16)
-    messages = [`Afternoon, ${name}!`, `Good day, ${name}!`];
-  else if (hour >= 17 && hour <= 21)
-    messages = [`Good evening, ${name}!`, `Let's finish for today, ${name}!`];
-  else messages = [`Good night, ${name}!`, `Still up, ${name}?`];
+  let period: string;
+  if (hour >= 4 && hour <= 6) period = "earlyMorning";
+  else if (hour >= 7 && hour <= 12) period = "morning";
+  else if (hour >= 13 && hour <= 16) period = "afternoon";
+  else if (hour >= 17 && hour <= 21) period = "evening";
+  else period = "night";
 
-  return messages[Math.floor(Math.random() * messages.length)];
+  // two variants per period in en.json
+  const variant = Math.floor(Math.random() * 2);
+  return t(`overview.greetings.${period}.${variant}`, { name });
 });
 </script>

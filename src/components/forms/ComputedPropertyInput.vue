@@ -10,6 +10,9 @@ import { useWidget } from "../../composables/widget";
 import { useContentStore } from "../../stores/content";
 import { useConditionUtils } from "../../utils/conditionUtils";
 import { storeToRefs } from "pinia";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 interface Props {
   mode: FormMode;
@@ -29,10 +32,10 @@ const showCreateConfirm = ref<boolean>(false);
 
 const { typeMeta } = useConditionUtils();
 
-const typeOptions = (Object.keys(typeMeta) as DataType[]).map((t) => ({
-  label: typeMeta[t].label,
-  value: t,
-  icon: typeMeta[t].icon,
+const typeOptions = (Object.keys(typeMeta) as DataType[]).map((type) => ({
+  label: typeMeta[type].label,
+  value: type,
+  icon: typeMeta[type].icon,
 }));
 
 function addParam() {
@@ -73,64 +76,60 @@ function isValidIdentifier(value: string) {
 
 function submit() {
   if (!propertyName.value || propertyName.value.length <= 0) {
-    displayError("Computed property name cannot be empty");
+    displayError(t("computed.errors.nameEmpty"));
     return;
   }
 
   if (propertyName.value.length >= 30) {
-    displayError("Computed property name cannot be larger than 29 characters");
+    displayError(t("computed.errors.nameTooLong", { max: 29 }));
     return;
   }
   if (!isValidIdentifier(propertyName.value)) {
-    displayError(
-      "Only alphanumeric values and '_' are allowed in a computed property name",
-    );
+    displayError(t("computed.errors.nameInvalid"));
     return;
   }
   if (
     props.mode === "Create" &&
     computedProperties.value.find((c) => c.name == propertyName.value)
   ) {
-    displayError("A computed property with this name already exists!");
+    displayError(t("computed.errors.duplicate"));
     return;
   }
   if (
     props.mode === "Create" &&
     storyVariables.value.find((c) => c.name == propertyName.value)
   ) {
-    displayError("A story variable with this name already exists!");
+    displayError(t("computed.errors.duplicateVariable"));
     return;
   }
 
   if (!returnType.value || returnType.value.length <= 0) {
-    displayError("No return type selected for computed property");
+    displayError(t("computed.errors.noReturnType"));
     return;
   }
 
   for (const param of params.value) {
     if (!param.name || param.name.length <= 0) {
-      displayError("Parameter name cannot be empty");
+      displayError(t("params.errors.nameEmpty"));
       return;
     }
     if (!isValidIdentifier(param.name)) {
-      displayError(
-        "Only alphanumeric values and '_' are allowed in a parameter name",
-      );
+      displayError(t("params.errors.nameInvalid"));
       return;
     }
     if (param.name.length >= 20) {
-      displayError("A parameter name cannot be larger than 19 characters");
+      displayError(t("params.errors.nameTooLong", { max: 19 }));
       return;
     }
     if (!param.type || param.type.length <= 0) {
-      displayError(`No data type selected for parameter '${param.name}'`);
+      displayError(t("params.errors.noType", { param: param.name }));
       return;
     }
   }
 
   const names = params.value.map((p) => p.name);
   if (new Set(names).size !== names.length) {
-    displayError("Parameter names must be unique");
+    displayError(t("params.errors.notUnique"));
     return;
   }
 
@@ -155,22 +154,22 @@ function clear() {
     v-model:open="open"
     :title="
       props.mode === 'Create'
-        ? 'Add computed property'
-        : 'Edit computed property'
+        ? t('computed.addTitle')
+        : t('computed.editTitle')
     ">
     <template #body>
       <div class="flex flex-col gap-4 justify-start items-start">
         <UFormField
           class="w-full"
-          label="Computed property name"
-          help="Unique identifier of the computed property.">
+          :label="t('computed.name')"
+          :help="t('computed.nameHelp')">
           <UInput
             class="w-full"
             :disabled="props.mode !== 'Create'"
             v-model="propertyName" />
         </UFormField>
 
-        <UFormField class="w-full" label="Return type">
+        <UFormField class="w-full" :label="t('computed.returnType')">
           <USelect
             class="w-full"
             :disabled="props.mode !== 'Create'"
@@ -186,7 +185,7 @@ function clear() {
             class="flex flex-row items-center w-full"
             :class="params.length > 0 ? 'justify-between' : 'justify-end'">
             <span v-if="params.length > 0" class="text-sm font-medium"
-              >Parameters</span
+              >{{ t("params.title") }}</span
             >
             <UButton
               variant="ghost"
@@ -194,7 +193,7 @@ function clear() {
               icon="material-symbols:add-box-sharp"
               size="xs"
               @click="addParam">
-              Add parameter
+              {{ t("params.add") }}
             </UButton>
           </div>
 
@@ -204,14 +203,14 @@ function clear() {
             class="flex flex-row gap-2 items-start w-full">
             <UFormField
               class="flex-1"
-              :label="index === 0 ? 'Name' : undefined">
+              :label="index === 0 ? t('params.name') : undefined">
               <UInput
                 class="w-full"
-                placeholder="Parameter name"
+                :placeholder="t('params.namePlaceholder')"
                 v-model="param.name" />
             </UFormField>
 
-            <UFormField class="w-40" :label="index === 0 ? 'Type' : undefined">
+            <UFormField class="w-40" :label="index === 0 ? t('params.type') : undefined">
               <USelect
                 class="w-full"
                 v-model="param.type"
@@ -235,19 +234,21 @@ function clear() {
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="open = false">
-          Cancel
+          {{ $t("common.cancel") }}
         </UButton>
         <UButton @click="showCreateConfirm = true">{{
-          props.mode === "Create" ? "Add" : "Update"
+          props.mode === "Create" ? $t("common.add") : $t("common.update")
         }}</UButton>
       </div>
     </template>
   </UModal>
   <ConfirmDialog
     v-model:open="showCreateConfirm"
-    title="Create computed property?"
-    :description="`Are you sure you want to create '${propertyName}' with the configured signature? You cannot edit a computed property schema afterwards.`"
-    confirm-label="Create"
+    :title="t('computed.createConfirm.title')"
+    :description="
+      t('computed.createConfirm.description', { property: propertyName })
+    "
+    :confirm-label="t('computed.createConfirm.confirm')"
     color="primary"
     icon="material-symbols:delete-outline"
     @confirm="submit" />

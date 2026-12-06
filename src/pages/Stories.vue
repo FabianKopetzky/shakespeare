@@ -2,14 +2,13 @@
   <div class="flex flex-col h-full">
     <div class="flex flex-row justify-between items-start">
       <div>
-        <h1>Stories</h1>
+        <h1>{{ $t("storiesPage.title") }}</h1>
         <span class="self-end text-dimmed text-balance"
-          >Organize your dialogues and create flows to let your stories come to
-          life!</span
+          >{{ $t("storiesPage.description") }}</span
         >
       </div>
       <UButton icon="material-symbols:add-box-sharp" @click="createNewStory()"
-        >New Story</UButton
+        >{{ $t("storiesPage.new") }}</UButton
       >
     </div>
     <div class="w-full h-0.5 bg-accented mt-12 mb-6" />
@@ -18,7 +17,7 @@
       <UInput
         class="w-full"
         size="lg"
-        placeholder="Search stories..."
+        :placeholder="$t('storiesPage.search')"
         leading-icon="material-symbols:search-sharp"
         v-model="currentSearch" />
     </UFormField>
@@ -41,18 +40,18 @@
         <UIcon
           name="material-symbols:sentiment-dissatisfied"
           class="w-12 h-12" />
-        <span>No stories match your search</span>
+        <span>{{ $t("storiesPage.noMatches") }}</span>
       </div>
       <div v-else>
         <div
           class="flex flex-col flex-1 self-center items-center justify-center text-muted">
           <UIcon name="mingcute:empty-box-fill" class="w-12 h-12" />
-          <span>No stories in the project</span>
+          <span>{{ $t("storiesPage.empty") }}</span>
           <UButton
             class="mt-4"
             icon="material-symbols:add-box-sharp"
             @click="createNewStory()"
-            >First story</UButton
+            >{{ $t("storiesPage.first") }}</UButton
           >
         </div>
       </div>

@@ -17,7 +17,7 @@
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="showHelp = false">
-          Close
+          {{ $t("common.close") }}
         </UButton>
       </div>
     </template>

@@ -2,14 +2,14 @@
   <USlideover v-model:open="isOpen" :dismissible="false" :ui="slideoverUi">
     <template #header>
       <SlideoverHeader
-        title="Edit branch node"
+        :title="t('branchEditor.title')"
         mode="Update"
         @close="close"
         :save-content="save" />
     </template>
     <template #body>
       <div class="h-full">
-        <SlideoverSection :label="`Branches (${branches.length ?? 0})`">
+        <SlideoverSection :label="t('branchEditor.branches', { count: branches.length ?? 0 })">
           <div class="bg-default">
             <UButton
               class="ml-4"
@@ -17,14 +17,14 @@
               :variant="viewMode === 'edit' ? 'solid' : 'outline'"
               size="sm"
               @click="viewMode = 'edit'">
-              Edit
+              {{ t("dialogueEditor.edit") }}
             </UButton>
             <UButton
               :color="viewMode === 'preview' ? 'primary' : 'neutral'"
               :variant="viewMode === 'preview' ? 'solid' : 'outline'"
               size="sm"
               @click="viewMode = 'preview'">
-              Preview
+              {{ t("dialogueEditor.preview") }}
             </UButton>
           </div>
         </SlideoverSection>
@@ -34,7 +34,7 @@
           class="flex flex-row gap-4 items-end justify-between mt-2">
           <div class="flex flex-row gap-4 items-end w-full">
             <UFormField
-              label="Editing language"
+              :label="t('branchEditor.editingLanguage')"
               :class="isSplit ? 'w-[50%]' : 'w-full'">
               <USelectMenu
                 v-model="currentLanguageCode"
@@ -63,7 +63,7 @@
             </UFormField>
             <UFormField
               v-if="isSplit"
-              label="Reference language"
+              :label="t('dialogueEditor.referenceLanguage')"
               class="w-[50%]">
               <USelectMenu
                 v-model="referenceLanguageCode"
@@ -149,7 +149,7 @@
                 <div class="flex flex-row justify-between items-start gap-2">
                   <div class="flex flex-col gap-1 min-w-0">
                     <span class="text-xs font-semibold opacity-70"
-                      >Condition</span
+                      >{{ t("branchEditor.condition") }}</span
                     >
                     <span
                       v-if="branch.condition"
@@ -157,7 +157,7 @@
                       {{ conditionToString(branch.condition) }}
                     </span>
                     <span v-else class="text-sm text-muted">
-                      This branch is always shown
+                      {{ t("branchEditor.alwaysShown") }}
                     </span>
                   </div>
                   <div class="flex flex-row gap-1 shrink-0">
@@ -172,7 +172,9 @@
                       "
                       @click="openConditionEditor(index)">
                       {{
-                        branch.condition ? "Edit condition" : "Add condition"
+                        branch.condition
+                          ? t("branchEditor.editCondition")
+                          : t("branchEditor.addCondition")
                       }}
                     </UButton>
                     <UButton
@@ -194,7 +196,7 @@
               variant="ghost"
               color="neutral"
               leading-icon="material-symbols:add-box-sharp"
-              >Add branch</UButton
+              >{{ t("branchEditor.addBranch") }}</UButton
             >
           </div>
         </div>
@@ -229,6 +231,9 @@ import ConditionInput from "../../forms/ConditionInput.vue";
 import { storeToRefs } from "pinia";
 import { useCustomFieldsUtils } from "../../../utils/customFieldsUtils.ts";
 import FieldInstanceInput from "../../forms/FieldInstanceInput.vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const { displayError } = useWidget();
 const {
@@ -378,7 +383,9 @@ function moveBranch(index: number, direction: -1 | 1) {
 function branchConditionMenuItem(index: number): SentenceActionMenuItem {
   const branch = branches.value[index];
   return {
-    label: branch.condition ? "Edit condition" : "Add condition",
+    label: branch.condition
+      ? t("branchEditor.editCondition")
+      : t("branchEditor.addCondition"),
     icon: branch.condition
       ? "material-symbols:edit-sharp"
       : "material-symbols:add-box-sharp",
@@ -396,13 +403,13 @@ function branchContextMenuItems(index: number) {
   return [
     [
       {
-        label: "Move up",
+        label: t("richEditor.moveUp"),
         icon: "material-symbols:arrow-upward",
         disabled: index === 0,
         onSelect: () => moveBranch(index, -1),
       },
       {
-        label: "Move down",
+        label: t("richEditor.moveDown"),
         icon: "material-symbols:arrow-downward",
         disabled: index === branches.value.length - 1,
         onSelect: () => moveBranch(index, 1),
@@ -411,7 +418,7 @@ function branchContextMenuItems(index: number) {
     [branchConditionMenuItem(index)],
     [
       {
-        label: "Delete",
+        label: t("common.delete"),
         icon: "material-symbols:delete-outline-sharp",
         color: "error",
         onSelect: () => removeBranch(index),
@@ -429,7 +436,7 @@ function validateAllBranches(): string[] {
       const defaultContent = branch.labels[defaultCode] ?? "";
       if (!defaultContent.trim()) {
         errors.push(
-          `Branch ${index + 1} is missing content for the default language.`,
+          t("branchEditor.errors.missingDefault", { index: index + 1 }),
         );
       }
     }
@@ -440,7 +447,15 @@ function validateAllBranches(): string[] {
         storyVariables.value,
         textColors.value,
         computedProperties.value,
-      ).forEach((err) => errors.push(`Branch ${index + 1} (${code}): ${err}`));
+      ).forEach((err) =>
+        errors.push(
+          t("branchEditor.errors.branchError", {
+            index: index + 1,
+            code,
+            error: err,
+          }),
+        ),
+      );
     });
   });
 
@@ -450,13 +465,11 @@ function validateAllBranches(): string[] {
 function save(): boolean {
   const node: AnyStoryNode = storyNodes.value[props.branchNodeId];
   if (!node) {
-    displayError(
-      `An error occurred: Node "${props.branchNodeId}" does not exist (anymore)`,
-    );
+    displayError(t("nodeEditor.errors.nodeMissing", { id: props.branchNodeId }));
     return false;
   }
   if (branches.value.length === 0) {
-    displayError("Add at least one branch before saving.");
+    displayError(t("branchEditor.errors.noBranches"));
     return false;
   }
 
@@ -465,9 +478,11 @@ function save(): boolean {
     displayError(
       contentErrors.length === 1
         ? contentErrors[0]
-        : `${contentErrors[0]} (+${contentErrors.length - 1} more issue${
-            contentErrors.length > 2 ? "s" : ""
-          })`,
+        : t(
+            "dialogueEditor.errors.moreIssues",
+            { first: contentErrors[0], n: contentErrors.length - 1 },
+            contentErrors.length - 1,
+          ),
     );
     return false;
   }

@@ -1,6 +1,6 @@
 <template>
   <template v-if="!story">
-    <h1>A story with the id {{ route.params.id }} does not exist!</h1>
+    <h1>{{ $t("storyBoard.notFound", { id: route.params.id }) }}</h1>
   </template>
   <template v-else>
     <StoryGraph ref="storyGraphRef" :story="story" @open-node="onOpenNode" />

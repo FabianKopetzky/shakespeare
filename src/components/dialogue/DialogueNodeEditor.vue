@@ -9,9 +9,9 @@
     </template>
     <template #body>
       <div class="h-full">
-        <SlideoverSection label="Properties" />
+        <SlideoverSection :label="t('nodeEditor.properties')" />
         <div class="mb-4 flex flex-row justify-center items-start gap-4">
-          <UFormField class="flex-1" label="ID">
+          <UFormField class="flex-1" :label="t('nodeEditor.id')">
             <UInput
               v-model="nodeKey"
               :leading="true"
@@ -20,7 +20,7 @@
               class="w-full"
               :class="{ 'opacity-40': props.mode === 'Update' }" />
           </UFormField>
-          <UFormField class="flex-2" label="Description (internal)">
+          <UFormField class="flex-2" :label="t('nodeEditor.description')">
             <UInput
               v-model="nodeDescription"
               :disabled="props.mode === 'Read'"
@@ -52,20 +52,20 @@
           </div>
         </div>
 
-        <SlideoverSection :label="`Sentences (${nodeSentences.length})`">
+        <SlideoverSection :label="t('dialogueEditor.sentences', { count: nodeSentences.length })">
           <div v-if="props.mode !== 'Read'" class="bg-default">
             <UButton
               class="ml-4"
               :color="viewMode === 'edit' ? 'primary' : 'neutral'"
               :variant="viewMode === 'edit' ? 'solid' : 'outline'"
               @click="viewMode = 'edit'">
-              Edit
+              {{ t("dialogueEditor.edit") }}
             </UButton>
             <UButton
               :color="viewMode === 'preview' ? 'primary' : 'neutral'"
               :variant="viewMode === 'preview' ? 'solid' : 'outline'"
               @click="viewMode = 'preview'">
-              Preview
+              {{ t("dialogueEditor.preview") }}
             </UButton>
           </div></SlideoverSection
         >
@@ -74,7 +74,7 @@
           class="flex flex-row gap-4 items-end justify-between mt-2">
           <div class="flex flex-row gap-4 items-end w-full">
             <UFormField
-              label="Language"
+              :label="t('dialogueEditor.language')"
               :class="isSplit ? 'w-[50%]' : 'w-full'">
               <USelectMenu
                 v-model="currentLanguageCode"
@@ -103,7 +103,7 @@
             </UFormField>
             <UFormField
               v-if="isSplit"
-              label="Reference language"
+              :label="t('dialogueEditor.referenceLanguage')"
               class="w-[50%]">
               <USelectMenu
                 v-model="referenceLanguageCode"
@@ -160,7 +160,7 @@
               variant="ghost"
               color="neutral"
               leading-icon="material-symbols:add-box-sharp"
-              >Add sentence</UButton
+              >{{ t("dialogueEditor.addSentence") }}</UButton
             >
           </div>
         </div>
@@ -184,6 +184,9 @@ import DialogueSentenceEditor from "./DialogueSentenceEditor.vue";
 import { storeToRefs } from "pinia";
 import { useCustomFieldsUtils } from "../../utils/customFieldsUtils.ts";
 import FieldInstanceInput from "../forms/FieldInstanceInput.vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const { displayError } = useWidget();
 
@@ -283,11 +286,11 @@ watch(currentLanguageCode, (code) => {
 const editorTitle = computed(() => {
   switch (props.mode) {
     case "Create":
-      return "Create new node";
+      return t("nodeEditor.titles.create");
     case "Read":
-      return `Node ${props.node?.id}`;
+      return t("nodeEditor.titles.read", { id: props.node?.id ?? "" });
     case "Update":
-      return `Update ${props.node?.id}`;
+      return t("nodeEditor.titles.update", { id: props.node?.id ?? "" });
   }
 });
 
@@ -317,7 +320,7 @@ function validateAllSentences(): string[] {
       const defaultContent = sentence.translations[defaultCode] ?? "";
       if (!defaultContent.trim()) {
         errors.push(
-          `Sentence ${index + 1} is missing content for the default language.`,
+          t("dialogueEditor.errors.missingDefault", { index: index + 1 }),
         );
       }
     }
@@ -329,7 +332,13 @@ function validateAllSentences(): string[] {
         textColors.value,
         computedProperties.value,
       ).forEach((err) =>
-        errors.push(`Sentence ${index + 1} (${code}): ${err}`),
+        errors.push(
+          t("dialogueEditor.errors.sentenceError", {
+            index: index + 1,
+            code,
+            error: err,
+          }),
+        ),
       );
     });
   });
@@ -339,30 +348,26 @@ function validateAllSentences(): string[] {
 
 function save(): boolean {
   if (!nodeKey.value || nodeKey.value.length <= 0) {
-    displayError("The ID of a dialogue node cannot be null!");
+    displayError(t("dialogueEditor.errors.idEmpty"));
     return false;
   }
   if (!/^[A-Za-z0-9_]+$/.test(nodeKey.value)) {
-    displayError(
-      "Only alphanumeric values and '_' are allowed for a node key!",
-    );
+    displayError(t("nodeEditor.errors.idInvalid"));
     return false;
   }
   if (nodeKey.value.length >= 30) {
-    displayError("Node key cannot be larger than 29 characters");
+    displayError(t("nodeEditor.errors.idTooLong", { max: 29 }));
     return false;
   }
   if (
     props.mode === "Create" &&
     dialogues.value.find((n) => n?.id === nodeKey.value)
   ) {
-    displayError(
-      `A dialogue node with the ID "${nodeKey.value}" already exists!`,
-    );
+    displayError(t("dialogueEditor.errors.duplicate", { id: nodeKey.value }));
     return false;
   }
   if (nodeSentences.value.length === 0) {
-    displayError("Add at least one sentence before saving.");
+    displayError(t("dialogueEditor.errors.noSentences"));
     return false;
   }
 
@@ -371,9 +376,11 @@ function save(): boolean {
     displayError(
       contentErrors.length === 1
         ? contentErrors[0]
-        : `${contentErrors[0]} (+${contentErrors.length - 1} more issue${
-            contentErrors.length > 2 ? "s" : ""
-          })`,
+        : t(
+            "dialogueEditor.errors.moreIssues",
+            { first: contentErrors[0], n: contentErrors.length - 1 },
+            contentErrors.length - 1,
+          ),
     );
     return false;
   }

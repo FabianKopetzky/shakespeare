@@ -10,6 +10,9 @@ import { useWidget } from "../../composables/widget";
 import { useContentStore } from "../../stores/content";
 import { useConditionUtils } from "../../utils/conditionUtils";
 import { storeToRefs } from "pinia";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 interface Props {
   mode: FormMode;
@@ -29,10 +32,10 @@ const fieldModel = ref<CustomFieldModel>("dialogue");
 
 const { typeMeta, fieldMeta } = useConditionUtils();
 
-const typeOptions = (Object.keys(typeMeta) as DataType[]).map((t) => ({
-  label: typeMeta[t].label,
-  value: t,
-  icon: typeMeta[t].icon,
+const typeOptions = (Object.keys(typeMeta) as DataType[]).map((type) => ({
+  label: typeMeta[type].label,
+  value: type,
+  icon: typeMeta[type].icon,
 }));
 
 const modelOptions = (Object.keys(fieldMeta) as CustomFieldModel[]).map(
@@ -83,38 +86,38 @@ const emit = defineEmits<{
 
 function submit() {
   if (!fieldName.value || fieldName.value.length <= 0) {
-    displayError("Field name cannot be empty");
+    displayError(t("extensions.errors.nameEmpty"));
     return;
   }
   if (fieldName.value.length >= 25) {
-    displayError("Field name be longer than 24 characters");
+    displayError(t("extensions.errors.nameTooLong", { max: 24 }));
     return;
   }
   if (!/^[A-Za-z0-9_]+$/.test(fieldName.value)) {
-    displayError("Only alphanumeric values and '_' are allowed a field name");
+    displayError(t("extensions.errors.nameInvalid"));
     return;
   }
   if (!fieldLabel.value || fieldLabel.value.length <= 0) {
-    displayError("Field label cannot be empty");
+    displayError(t("extensions.errors.labelEmpty"));
     return;
   }
   if (fieldLabel.value.length >= 30) {
-    displayError("Field label be longer than 29 characters");
+    displayError(t("extensions.errors.labelTooLong", { max: 29 }));
     return;
   }
   if (!fieldType.value || fieldType.value.length <= 0) {
-    displayError("No data type selected");
+    displayError(t("storyVariables.errors.noType"));
     return;
   }
   if (!fieldModel.value || fieldModel.value.length <= 0) {
-    displayError("No target model selected");
+    displayError(t("extensions.errors.noModel"));
     return;
   }
   if (
     fieldType.value === "Integer" &&
     (fieldDefault.value === "" || isNaN(Number(fieldDefault.value)))
   ) {
-    displayError("Default value must be a valid number");
+    displayError(t("storyVariables.errors.defaultNotNumber"));
     return;
   }
 
@@ -122,7 +125,7 @@ function submit() {
     props.mode === "Create" &&
     customFields.value.find((f) => f.name == fieldName.value)
   ) {
-    displayError("A custom field with this name already exists!");
+    displayError(t("extensions.errors.duplicate"));
     return;
   }
 
@@ -153,13 +156,17 @@ function clear() {
 <template>
   <UModal
     v-model:open="open"
-    :title="props.mode === 'Create' ? 'Add custom field' : 'Edit custom field'">
+    :title="
+      props.mode === 'Create'
+        ? t('extensions.addTitle')
+        : t('extensions.editTitle')
+    ">
     <template #body>
       <div class="flex flex-col gap-4 justify-start items-start">
         <UFormField
           class="w-full"
-          label="Target model"
-          help="The data model this field will extend.">
+          :label="t('extensions.model')"
+          :help="t('extensions.modelHelp')">
           <USelect
             class="w-full"
             :disabled="props.mode !== 'Create'"
@@ -171,8 +178,8 @@ function clear() {
         </UFormField>
         <UFormField
           class="w-full"
-          label="Field key"
-          help="Unique identifier of the custom field">
+          :label="t('extensions.key')"
+          :help="t('extensions.keyHelp')">
           <UInput
             class="w-full"
             :disabled="props.mode !== 'Create'"
@@ -180,15 +187,15 @@ function clear() {
         </UFormField>
         <UFormField
           class="w-full"
-          label="Field label"
-          help="How the field is labelled in the editor">
+          :label="t('extensions.label')"
+          :help="t('extensions.labelHelp')">
           <UInput class="w-full" v-model="fieldLabel" />
         </UFormField>
 
         <UFormField
           class="w-full"
-          label="Data type"
-          help="The data type of the field">
+          :label="t('extensions.type')"
+          :help="t('extensions.typeHelp')">
           <USelect
             class="w-full"
             :disabled="props.mode !== 'Create'"
@@ -202,8 +209,8 @@ function clear() {
 
         <UFormField
           class="w-full"
-          label="Default value"
-          help="Initial value assigned to the field">
+          :label="t('extensions.default')"
+          :help="t('extensions.defaultHelp')">
           <USelect
             v-if="fieldType === 'Boolean'"
             class="w-full"
@@ -226,10 +233,10 @@ function clear() {
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="open = false">
-          Cancel
+          {{ $t("common.cancel") }}
         </UButton>
         <UButton @click="submit">{{
-          props.mode === "Create" ? "Add" : "Update"
+          props.mode === "Create" ? $t("common.add") : $t("common.update")
         }}</UButton>
       </div>
     </template>

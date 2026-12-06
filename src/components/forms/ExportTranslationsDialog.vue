@@ -4,6 +4,9 @@ import { useWidget } from "../../composables/widget";
 import { useTranslationMapping } from "../../composables/translationMapping";
 import { useContentStore } from "../../stores/content";
 import { storeToRefs } from "pinia";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const open = defineModel<boolean>("open", { default: false });
 
@@ -22,23 +25,17 @@ watch(open, (isOpen) => {
   }
 });
 
-const separatorOptions = [
-  {
-    label: "Semicolon",
-    value: ";",
-  },
-  {
-    label: "Comma",
-    value: ",",
-  },
-];
+const separatorOptions = computed(() => [
+  { label: t("translationMap.semicolon"), value: ";" },
+  { label: t("translationMap.comma"), value: "," },
+]);
 
 async function onConfirm() {
   if (!separator.value) return;
 
   exportTranslationMap(placeholder.value, separator.value, translationsSelectedForExport.value);
   displaySuccess(
-    `Sucessfully exported translation map for project ${projectTitle.value}`,
+    t("translationMap.exported", { project: projectTitle.value }),
   );
   open.value = false;
 }
@@ -54,16 +51,16 @@ const translationsSelectedForExport = computed<string[]>(() => Object.keys(selec
 </script>
 
 <template>
-  <UModal v-model:open="open" title="Export translation map">
+  <UModal v-model:open="open" :title="t('translationMap.exportTitle')">
     <template #body>
       <div class="flex flex-row gap-2 w-full mb-4">
         <UFormField
           class="flex-2"
-          label="Placeholder"
-          help="The placeholder that will be used for empty values">
+          :label="t('translationMap.placeholder')"
+          :help="t('translationMap.exportPlaceholderHelp')">
           <UInput class="w-full" v-model="placeholder" />
         </UFormField>
-        <UFormField class="flex-1" label="Separator">
+        <UFormField class="flex-1" :label="t('translationMap.separator')">
           <USelect
             :items="separatorOptions"
             class="w-full"
@@ -71,7 +68,7 @@ const translationsSelectedForExport = computed<string[]>(() => Object.keys(selec
         </UFormField>
       </div>
       <div class="flex flex-row gap-2 w-full">
-        <UFormField label="Included translations">
+        <UFormField :label="t('translationMap.includedTranslations')">
           <div class="grid grid-cols-2 gap-x-20 gap-y-2 w-full">
             <UCheckbox
               v-for="lang in languages"
@@ -79,7 +76,7 @@ const translationsSelectedForExport = computed<string[]>(() => Object.keys(selec
               v-model="selectedTranslations[lang.code]"
               size="xl">
               <template #label>
-                <div class="flex flex-row gap-2 items-center justify-start">
+                <div class="flex flex-row gap-2 text-nowrap items-center justify-start">
                   <UIcon :name="lang.icon" />
                   <span>{{ lang.display }}</span>
                   <span class="text-dimmed text-sm">({{ lang.code }})</span>
@@ -94,9 +91,9 @@ const translationsSelectedForExport = computed<string[]>(() => Object.keys(selec
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="onCancel">
-          Cancel
+          {{ $t("common.cancel") }}
         </UButton>
-        <UButton @click="onConfirm">Download</UButton>
+        <UButton @click="onConfirm">{{ t("translationMap.download") }}</UButton>
       </div>
     </template>
   </UModal>

@@ -5,6 +5,9 @@ import { useWidget } from "../../composables/widget";
 import { useContentStore } from "../../stores/content";
 import { useConditionUtils } from "../../utils/conditionUtils";
 import { storeToRefs } from "pinia";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 interface Props {
   mode: FormMode;
@@ -23,10 +26,10 @@ const showCreateConfirm = ref<boolean>(false);
 
 const { typeMeta } = useConditionUtils();
 
-const typeOptions = (Object.keys(typeMeta) as DataType[]).map((t) => ({
-  label: typeMeta[t].label,
-  value: t,
-  icon: typeMeta[t].icon,
+const typeOptions = (Object.keys(typeMeta) as DataType[]).map((type) => ({
+  label: typeMeta[type].label,
+  value: type,
+  icon: typeMeta[type].icon,
 }));
 
 function addParam() {
@@ -64,52 +67,48 @@ function isValidIdentifier(value: string) {
 
 function submit() {
   if (!eventName.value || eventName.value.length <= 0) {
-    displayError("Event name cannot be empty");
+    displayError(t("events.errors.nameEmpty"));
     return;
   }
 
   if (eventName.value.length >= 30) {
-    displayError("Event name cannot be larger than 29 characters");
+    displayError(t("events.errors.nameTooLong", { max: 29 }));
     return;
   }
   if (!isValidIdentifier(eventName.value)) {
-    displayError(
-      "Only alphanumeric values and '_' are allowed in an event name",
-    );
+    displayError(t("events.errors.nameInvalid"));
     return;
   }
   if (
     props.mode === "Create" &&
     events.value.find((e) => e.name == eventName.value)
   ) {
-    displayError("An event with this name already exists!");
+    displayError(t("events.errors.duplicate"));
     return;
   }
 
   for (const param of params.value) {
     if (!param.name || param.name.length <= 0) {
-      displayError("Parameter name cannot be empty");
+      displayError(t("params.errors.nameEmpty"));
       return;
     }
     if (!isValidIdentifier(param.name)) {
-      displayError(
-        "Only alphanumeric values and '_' are allowed in a parameter name",
-      );
+      displayError(t("params.errors.nameInvalid"));
       return;
     }
     if (param.name.length >= 20) {
-      displayError("A parameter name cannot be larger than 19 characters");
+      displayError(t("params.errors.nameTooLong", { max: 19 }));
       return;
     }
     if (!param.type || param.type.length <= 0) {
-      displayError(`No data type selected for parameter '${param.name}'`);
+      displayError(t("params.errors.noType", { param: param.name }));
       return;
     }
   }
 
   const names = params.value.map((p) => p.name);
   if (new Set(names).size !== names.length) {
-    displayError("Parameter names must be unique");
+    displayError(t("params.errors.notUnique"));
     return;
   }
 
@@ -130,13 +129,15 @@ function clear() {
 <template>
   <UModal
     v-model:open="open"
-    :title="props.mode === 'Create' ? 'Add event' : 'Edit event'">
+    :title="
+      props.mode === 'Create' ? t('events.addTitle') : t('events.editTitle')
+    ">
     <template #body>
       <div class="flex flex-col gap-4 justify-start items-start">
         <UFormField
           class="w-full"
-          label="Event name"
-          help="Unique identifier of the event.">
+          :label="t('events.name')"
+          :help="t('events.nameHelp')">
           <UInput
             class="w-full"
             :disabled="props.mode !== 'Create'"
@@ -148,7 +149,7 @@ function clear() {
             class="flex flex-row items-center w-full"
             :class="params.length > 0 ? 'justify-between' : 'justify-end'">
             <span v-if="params.length > 0" class="text-sm font-medium"
-              >Parameters</span
+              >{{ t("params.title") }}</span
             >
             <UButton
               variant="ghost"
@@ -156,7 +157,7 @@ function clear() {
               icon="material-symbols:add-box-sharp"
               size="xs"
               @click="addParam">
-              Add parameter
+              {{ t("params.add") }}
             </UButton>
           </div>
 
@@ -166,14 +167,14 @@ function clear() {
             class="flex flex-row gap-2 items-start w-full">
             <UFormField
               class="flex-1"
-              :label="index === 0 ? 'Name' : undefined">
+              :label="index === 0 ? t('params.name') : undefined">
               <UInput
                 class="w-full"
-                placeholder="Parameter name"
+                :placeholder="t('params.namePlaceholder')"
                 v-model="param.name" />
             </UFormField>
 
-            <UFormField class="w-40" :label="index === 0 ? 'Type' : undefined">
+            <UFormField class="w-40" :label="index === 0 ? t('params.type') : undefined">
               <USelect
                 class="w-full"
                 v-model="param.type"
@@ -197,19 +198,19 @@ function clear() {
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="open = false">
-          Cancel
+          {{ $t("common.cancel") }}
         </UButton>
         <UButton @click="showCreateConfirm = true">{{
-          props.mode === "Create" ? "Add" : "Update"
+          props.mode === "Create" ? $t("common.add") : $t("common.update")
         }}</UButton>
       </div>
     </template>
   </UModal>
   <ConfirmDialog
     v-model:open="showCreateConfirm"
-    title="Create event?"
-    :description="`Are you sure you want to create '${eventName}' with the configured signature? You cannot edit an event schema afterwards.`"
-    confirm-label="Create"
+    :title="t('events.createConfirm.title')"
+    :description="t('events.createConfirm.description', { event: eventName })"
+    :confirm-label="t('events.createConfirm.confirm')"
     color="primary"
     icon="material-symbols:delete-outline"
     @confirm="submit" />

@@ -82,20 +82,20 @@ async function deleteLanguage(code: string) {
     <div class="flex flex-col sm:flex-row gap-2 justify-between mb-12">
       <div
         class="flex flex-row gap-2 items-center justify-between sm:justify-start">
-        <h2>Languages</h2>
+        <h2>{{ $t("languages.title") }}</h2>
         <Help
-          title="Languages"
-          messageHtml='<p>Languages allow you to add translations for your stories, dialogues and branches. The default language always holds the ID "<span class=text-primary>default</span>" and its display can be changed to resemble the default language of the project.<br><br>Adding another language will enable translations in the respective editors. You can edit them directly with a reference language or use the <span class=text-primary>Translation Service</span> to export translations to <span class=text-primary>.csv files</span> and reimport them once you are done translating.<br><br>In Unity, all translations of a story are saved separately, so Shakespeare can only load the set language of your application at runtime.</p>' />
+          :title="$t('languages.title')"
+          :messageHtml="$t('languages.help')" />
       </div>
       <UButton
         icon="material-symbols:add-box-sharp"
         @click="addLanguageModalOpen = true"
-        >New Language</UButton
+        >{{ $t("languages.new") }}</UButton
       >
     </div>
 
     <div v-if="defaultLanguage" class="mt-8">
-      <p class="text-dimmed text-sm mb-2">Default language</p>
+      <p class="text-dimmed text-sm mb-2">{{ $t("languages.default") }}</p>
       <LanguageItem
         @edit="editLanguage"
         :language="defaultLanguage"
@@ -104,7 +104,7 @@ async function deleteLanguage(code: string) {
 
     <template v-if="otherLanguages.length > 0">
       <div class="w-full h-0.5 bg-accented mt-4 mb-4" />
-      <p class="text-dimmed text-sm mb-2">Translations</p>
+      <p class="text-dimmed text-sm mb-2">{{ $t("languages.translations") }}</p>
       <div v-for="lang in otherLanguages" :key="lang.code" class="mb-2">
         <LanguageItem
           @edit="editLanguage"

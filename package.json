@@ -1,7 +1,7 @@
 {
   "name": "shakespeer",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -26,6 +26,7 @@
     "pinia": "^3.0.4",
     "tailwindcss": "^4.3.1",
     "vue": "^3.5.34",
+    "vue-i18n": "^11.4.25",
     "vue-router": "^5.1.0"
   },
   "devDependencies": {

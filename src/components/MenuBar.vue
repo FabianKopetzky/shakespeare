@@ -13,6 +13,9 @@ import ExportTranslationsDialog from "./forms/ExportTranslationsDialog.vue";
 import ImportTranslationsDialog from "./forms/ImportTranslationsDialog.vue";
 import { useRouter } from "vue-router";
 import { useContentStore } from "../stores/content.ts";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const app = useAppStore();
 const { projectLoaded, isNativeApp } = storeToRefs(useAppStore());
@@ -37,10 +40,10 @@ const {
 const projects = ref<ProjectFileEntry[]>([]);
 const projectItems = computed(() => {
   return projects.value.map((p) => ({
-    label: p.name,
-    onSelect: () => {
-      openProject(p.path);
-      router.push("/");
+    label: p.exists ? p.name : t("menu.missingProject", { project: p.name }),
+    disabled: !p.exists,
+    onSelect: async () => {
+      if (await openProject(p.path)) router.push("/");
     },
   }));
 });
@@ -51,13 +54,13 @@ async function regenerateProjectList(): Promise<void> {
 
 const fileItems = computed(() => [
   [
-    { label: "New Project", onSelect: () => (createDialogueOpen.value = true) },
+    { label: t("menu.file.newProject"), onSelect: () => (createDialogueOpen.value = true) },
     {
-      label: "Import Project",
+      label: t("menu.file.importProject"),
       onSelect: () => (importDialogueOpen.value = true),
     },
     {
-      label: "Open Project",
+      label: t("menu.file.openProject"),
       disabled: !projectItems.value || projectItems.value.length <= 0,
       children: projectItems.value,
     },
@@ -66,66 +69,73 @@ const fileItems = computed(() => [
     ...(projectLoaded.value
       ? [
           {
-            label: "Save",
+            label: t("menu.file.save"),
             disabled: !projectLoaded.value,
             onSelect: () => saveCurrentProject(app.currentProjectPath, true),
           },
         ]
       : []),
   ],
-  [{ label: "Quit", onSelect: () => appWindow?.close() }],
+  [{ label: t("menu.file.quit"), onSelect: () => appWindow?.close() }],
 ]);
 
 const languageItems = computed(() => [
   [
     {
-      label: "Import translation map",
+      label: t("menu.translations.import"),
       onSelect: () => (importTranslationsOpen.value = true),
     },
     {
-      label: "Export translation map",
+      label: t("menu.translations.export"),
       onSelect: () => (exportTranslationsOpen.value = true),
     },
   ],
 ]);
 
-const compileItems = [
+const compileItems = computed(() => [
   [
-    { label: "Download Project", onSelect: () => exportProject() },
+    { label: t("menu.export.downloadProject"), onSelect: () => exportProject() },
     {
-      label: "Compile & Download",
+      label: t("menu.export.compileDownload"),
       children: [
         {
-          label: "All",
+          label: t("menu.export.all"),
           onSelect: () => {
             downloadCompiledProject();
             downloadCompiledStories();
           },
         },
-        { label: "Project Main", onSelect: () => downloadCompiledProject() },
-        { label: "Stories", onSelect: () => downloadCompiledStories() },
+        {
+          label: t("menu.export.projectMain"),
+          onSelect: () => downloadCompiledProject(),
+        },
+        {
+          label: t("menu.export.stories"),
+          onSelect: () => downloadCompiledStories(),
+        },
       ],
     },
     {
-      label: "Compile & Build",
+      label: t("menu.export.compileBuild"),
       children: [
         {
-          label: "All",
+          label: t("menu.export.all"),
           onSelect: () => {
             buildProject();
             buildStories();
           },
         },
-        { label: "Project Main", onSelect: () => buildProject() },
-        { label: "Stories", onSelect: () => buildStories() },
+        { label: t("menu.export.projectMain"), onSelect: () => buildProject() },
+        { label: t("menu.export.stories"), onSelect: () => buildStories() },
       ],
     },
   ],
-];
+]);
 
 const menus = computed(() => [
   {
-    title: "File",
+    id: "file",
+    title: t("menu.file.title"),
     items: fileItems.value,
   },
   ...(projectLoaded.value
@@ -133,14 +143,16 @@ const menus = computed(() => [
         ...(languages.value.length > 1
           ? [
               {
-                title: "Translations",
+                id: "translations",
+                title: t("menu.translations.title"),
                 items: languageItems.value,
               },
             ]
           : []),
         {
-          title: "Export",
-          items: compileItems,
+          id: "export",
+          title: t("menu.export.title"),
+          items: compileItems.value,
         },
       ]
     : []),
@@ -182,7 +194,7 @@ onMounted(() => {
         :items="menu.items"
         @update:open="
           (open: boolean) => {
-            if (open && menu.title === 'File') regenerateProjectList();
+            if (open && menu.id === 'file') regenerateProjectList();
           }
         ">
         <UButton

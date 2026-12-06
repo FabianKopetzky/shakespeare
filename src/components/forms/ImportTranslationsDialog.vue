@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useWidget } from "../../composables/widget";
 import { useTranslationMapping } from "../../composables/translationMapping";
 import { useContentStore } from "../../stores/content";
 import { storeToRefs } from "pinia";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
 
 const { projectTitle } = storeToRefs(useContentStore());
 
@@ -24,28 +27,22 @@ watch(open, (isOpen) => {
   }
 });
 
-const separatorOptions = [
-  {
-    label: "Semicolon",
-    value: ";",
-  },
-  {
-    label: "Comma",
-    value: ",",
-  },
-];
+const separatorOptions = computed(() => [
+  { label: t("translationMap.semicolon"), value: ";" },
+  { label: t("translationMap.comma"), value: "," },
+]);
 
 function onConfirm() {
   if (!separator.value) return;
   if (!csvRows || csvRows.value.length <= 0) {
-    displayError("Empty translation map. Please try again with a valid file");
+    displayError(t("translationMap.errors.empty"));
     return;
   }
 
   importTranslationMap(csvRows.value, placeholder.value, separator.value);
 
   displaySuccess(
-    `Successfully imported translation map for ${projectTitle.value}`,
+    t("translationMap.imported", { project: projectTitle.value }),
   );
 
   open.value = false;
@@ -62,22 +59,22 @@ async function handleFileUpload(file: File | null): Promise<void> {
     csvRows.value = rows;
   } catch (err) {
     console.error(`Error importing project: ${err}`);
-    displayError("An error occurred importing your project");
+    displayError(t("translationMap.errors.readFailed"));
   }
 }
 </script>
 
 <template>
-  <UModal v-model:open="open" title="Import translation map">
+  <UModal v-model:open="open" :title="t('translationMap.importTitle')">
     <template #body>
       <div class="flex flex-row gap-2 w-full mb-4">
         <UFormField
           class="flex-2"
-          label="Placeholder"
-          help="Entries with this value will not be imported.">
+          :label="t('translationMap.placeholder')"
+          :help="t('translationMap.importPlaceholderHelp')">
           <UInput class="w-full" v-model="placeholder" />
         </UFormField>
-        <UFormField class="flex-1" label="Separator">
+        <UFormField class="flex-1" :label="t('translationMap.separator')">
           <USelect
             :items="separatorOptions"
             class="w-full"
@@ -88,8 +85,8 @@ async function handleFileUpload(file: File | null): Promise<void> {
         icon="mdi:import"
         type="file"
         accept=".csv,text/json"
-        label="Drop your translation map here"
-        description="A translation map is a .csv file containing all translations of your project."
+        :label="t('translationMap.dropLabel')"
+        :description="t('translationMap.dropDescription')"
         v-model="uploadedFile"
         @update:model-value="handleFileUpload" />
     </template>
@@ -97,9 +94,9 @@ async function handleFileUpload(file: File | null): Promise<void> {
     <template #footer>
       <div class="flex flex-row gap-4 justify-end w-full">
         <UButton variant="ghost" color="neutral" @click="onCancel">
-          Cancel
+          {{ $t("common.cancel") }}
         </UButton>
-        <UButton @click="onConfirm">Import</UButton>
+        <UButton @click="onConfirm">{{ t("importProject.confirm") }}</UButton>
       </div>
     </template>
   </UModal>
